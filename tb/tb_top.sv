@@ -71,6 +71,12 @@ module tb_top;
   assign ser.baud = 1'b0;
 `endif
 
+  // fuentes de interrupcion pendientes justo cuando se lee IIR, para cp_multi de la cobertura
+  always @(posedge clk)
+    if (dut.regs.wb_re_i && dut.regs.wb_addr_i == `UART_REG_II)
+      uart_cov::int_pend_dut = dut.regs.rls_int_pnd + dut.regs.rda_int + dut.regs.ti_int_pnd
+                               + dut.regs.thre_int_pnd + dut.regs.ms_int_pnd;
+
   bind uart_top uart_wb_sva u_wb_sva (
     .wb_clk_i (wb_clk_i),
     .wb_rst_i (wb_rst_i),

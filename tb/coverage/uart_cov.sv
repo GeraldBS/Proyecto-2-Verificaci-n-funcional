@@ -39,6 +39,7 @@ class uart_cov extends uvm_component; // cobertura funcional del DUT
   bit [7:0] dll_val, dlm_val;
   bit       tx_busy, rx_busy;  // del último evento del modelo
   int unsigned pending;
+  static int unsigned int_pend_dut;   // fuentes pendientes en el DUT al leer IIR, la escribe tb_top
   bit       last_ri_rise;      // sentido del último cambio de RI (para TERI)
   int unsigned n_ep;
 
@@ -156,6 +157,9 @@ class uart_cov extends uvm_component; // cobertura funcional del DUT
     cx_id_multi : cross cp_iir_id, cp_multi {
       ignore_bins ninguna_pend = binsof(cp_iir_id.ninguna) && binsof(cp_multi) intersect {[1:$]};
       ignore_bins id_sin_pend  = !binsof(cp_iir_id.ninguna) && binsof(cp_multi.cero);
+      // IIR muestra la de mayor prioridad, debajo de MSI no hay nada y debajo de THRE solo MSI
+      ignore_bins msi_varias   = binsof(cp_iir_id.msi) && binsof(cp_multi) intersect {[2:$]};
+      ignore_bins thre_mas     = binsof(cp_iir_id.thre) && binsof(cp_multi.mas);
     }
     cx_id_tl    : cross cp_iir_id, cp_tl;
     // una interrupción con su bit de IER en 0 está enmascarada y no puede aparecer
@@ -325,7 +329,10 @@ class uart_cov extends uvm_component; // cobertura funcional del DUT
       // con sel inválido la lectura no dice nada de LSR, IIR ni MSR; con DLAB = 1 sí vale (AMB-07)
       case (reg_idx)
         UART_LSR: cg_err.sample(rd_byte);
-        UART_IIR: cg_int.sample(CK_IIR, rd_byte, 0);
+        UART_IIR: begin
+          pending = int_pend_dut;   // el modelo no lleva las fuentes, las tomamos del DUT
+          cg_int.sample(CK_IIR, rd_byte, 0);
+        end
         UART_MSR: cg_modem.sample(CK_MSR, 0, 0, rd_byte);
         default: ;
       endcase
