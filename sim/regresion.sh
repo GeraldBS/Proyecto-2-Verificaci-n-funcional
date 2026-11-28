@@ -86,8 +86,10 @@ urg -full64 -dir simv.vdb -dbname merged -report cov_report -format both > logs/
 
 # curva de la linea base, una fila por semilla: semilla,episodio,cobertura
 # solo si corrimos base, si no se borraria la curva anterior
+# el ep= es para no agarrar el conteo de ids que uvm imprime al final del log
 if [ "$MODE" = "base" ] || [ "$MODE" = "todo" ]; then
-  grep -H 'COV_CURVE' logs/base_*.log 2>/dev/null \
-    | sed -E 's#logs/base_([0-9]+)\.log.*ep=([0-9]+) fcov=([0-9.]+).*#\1,\2,\3#' > curva_base.csv
+  grep -H 'COV_CURVE.*ep=' logs/base_*.log 2>/dev/null \
+    | sed -E 's#logs/base_([0-9]+)\.log.*ep=([0-9]+) fcov=([0-9.]+).*#\1,\2,\3#' \
+    | sort -t, -k1,1n > curva_base.csv
 fi
 echo "reporte HTML en cov_report/dashboard.html"
