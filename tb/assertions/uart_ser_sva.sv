@@ -185,11 +185,13 @@ module uart_ser_sva (
   c_int_fall: cover property ($fell(int_o));
   c_int_lag:  cover property (int_mm_now ##1 !int_mm_now);   // la ventana de tolerancia sí se usa
 
-  // AMB-11, con la FIFO RX vacia el caso push y pop del RTL avanza bottom igual y el caracter que entra se pierde
-  wire rx_perdido = rf_push_pulse && rf_pop && rf_count == 0 && !rx_reset;
+  // AMB-11, si se lee RBR con la FIFO RX vacia y entra un caracter en ese ciclo o el siguiente, el pop se lo lleva
+  logic [`UART_FIFO_COUNTER_W-1:0] rf_count_q;   // rf_count en el ciclo de la lectura
+  always_ff @(posedge wb_clk_i) rf_count_q <= rf_count;
+  wire rx_perdido = rf_pop && rf_count_q == 0 && (rf_push_pulse || rf_count != 0) && !rx_reset;
   always @(posedge wb_clk_i) begin
     if (!wb_rst_i && rx_perdido) begin
-      rep_dut_bug("AMB-11", "se leyo RBR con la FIFO RX vacia en el mismo ciclo en que entro un caracter, el caracter se pierde");
+      rep_dut_bug("AMB-11", "se leyo RBR con la FIFO RX vacia justo cuando entraba un caracter, el pop se lo lleva y se pierde");
 `ifndef UART_SVA_NO_UVM
       uvm_pkg::uvm_event_pool::get_global("uart_rx_perdido").trigger();   // el scoreboard lo saca de su cola
 `endif
