@@ -1,399 +1,3 @@
-Group : uart_pkg::uart_cov::cg_int
-
-===============================================================================
-Group : uart_pkg::uart_cov::cg_int
-===============================================================================
-SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING 
- 81.04 1      100    1        64           64            
-
-
-Source File(s) : 
-
-/mnt/vol_NFS_rh003/Est_Veri_II2026/BLANCO_SAENZ_GERALD_VeriII26/p2_equipo/sim/../tb/coverage/uart_cov.sv
-
-
-
--------------------------------------------------------------------------------
-
-Summary for Group   uart_pkg::uart_cov::cg_int
-
-
-
-CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
-Variables 34       3         31      87.50   
-Crosses   108      18        90      71.35   
-
-
-Variables for Group  uart_pkg::uart_cov::cg_int
-
-
-VARIABLE    EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
-cp_iir_id   6        0         6       100.00  100  1      1        0                    
-cp_ier      16       0         16      100.00  100  1      1        16                   
-cp_sw_mode  2        0         2       100.00  100  1      1        0                    
-cp_multi    4        3         1       25.00   100  1      1        0                    
-cp_tl       4        0         4       100.00  100  1      1        4                    
-cp_int_edge 2        0         2       100.00  100  1      1        0                    
-
-
-Crosses for Group  uart_pkg::uart_cov::cg_int
-
-
-CROSS       EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST PRINT MISSING COMMENT 
-cx_id_mode  12       2         10      83.33   100  1      1        0                     
-cx_id_multi 16       15        1       6.25    100  1      1        0                     
-cx_id_tl    24       1         23      95.83   100  1      1        0                     
-cx_id_ier   56       0         56      100.00  100  1      1        0                     
-
-
--------------------------------------------------------------------------------
-
-Summary for Variable cp_iir_id
-
-
-CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
-User Defined Bins 6        0         6       100.00  
-
-
-User Defined Bins for cp_iir_id
-
-
-Bins
-
-NAME    COUNT AT LEAST 
-msi     535   1        
-thre    700   1        
-timeout 186   1        
-rda     651   1        
-rls     241   1        
-ninguna 2070  1        
-
-
--------------------------------------------------------------------------------
-
-Summary for Variable cp_ier
-
-
-CATEGORY                     EXPECTED UNCOVERED COVERED PERCENT 
-Automatically Generated Bins 16       0         16      100.00  
-
-
-Automatically Generated Bins for cp_ier
-
-
-Bins
-
-NAME     COUNT AT LEAST 
-auto[0]  1329  1        
-auto[1]  147   1        
-auto[2]  126   1        
-auto[3]  179   1        
-auto[4]  112   1        
-auto[5]  123   1        
-auto[6]  102   1        
-auto[7]  320   1        
-auto[8]  114   1        
-auto[9]  178   1        
-auto[10] 84    1        
-auto[11] 203   1        
-auto[12] 114   1        
-auto[13] 437   1        
-auto[14] 320   1        
-auto[15] 495   1        
-
-
--------------------------------------------------------------------------------
-
-Summary for Variable cp_sw_mode
-
-
-CATEGORY                     EXPECTED UNCOVERED COVERED PERCENT 
-Automatically Generated Bins 2        0         2       100.00  
-
-
-Automatically Generated Bins for cp_sw_mode
-
-
-Bins
-
-NAME         COUNT AT LEAST 
-auto_SW_IRQ  3905  1        
-auto_SW_POLL 478   1        
-
-
--------------------------------------------------------------------------------
-
-Summary for Variable cp_multi
-
-
-CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
-User Defined Bins 4        3         1       25.00   
-
-
-User Defined Bins for cp_multi
-
-
-Uncovered bins
-
-NAME COUNT AT LEAST NUMBER 
-mas  0     1        1      
-dos  0     1        1      
-una  0     1        1      
-
-
-Covered bins
-
-NAME COUNT AT LEAST 
-cero 4383  1        
-
-
--------------------------------------------------------------------------------
-
-Summary for Variable cp_tl
-
-
-CATEGORY                     EXPECTED UNCOVERED COVERED PERCENT 
-Automatically Generated Bins 4        0         4       100.00  
-
-
-Automatically Generated Bins for cp_tl
-
-
-Bins
-
-NAME    COUNT AT LEAST 
-auto[0] 2499  1        
-auto[1] 337   1        
-auto[2] 893   1        
-auto[3] 654   1        
-
-
--------------------------------------------------------------------------------
-
-Summary for Variable cp_int_edge
-
-
-CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
-User Defined Bins 2        0         2       100.00  
-
-
-User Defined Bins for cp_int_edge
-
-
-Bins
-
-NAME COUNT AT LEAST 
-baja 4809  1        
-sube 4811  1        
-
-
--------------------------------------------------------------------------------
-
-Summary for Cross cx_id_mode
-
-
-Samples crossed: cp_iir_id cp_sw_mode
-CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
-Automatically Generated Cross Bins 12       2         10      83.33   2       
-
-
-Automatically Generated Cross Bins for cx_id_mode
-
-
-Uncovered bins
-
-cp_iir_id       cp_sw_mode     COUNT AT LEAST NUMBER 
-[timeout , rda] [auto_SW_POLL] --    --       2      
-
-
-Covered bins
-
-cp_iir_id cp_sw_mode   COUNT AT LEAST 
-msi       auto_SW_IRQ  533   1        
-msi       auto_SW_POLL 2     1        
-thre      auto_SW_IRQ  456   1        
-thre      auto_SW_POLL 244   1        
-timeout   auto_SW_IRQ  186   1        
-rda       auto_SW_IRQ  651   1        
-rls       auto_SW_IRQ  240   1        
-rls       auto_SW_POLL 1     1        
-ninguna   auto_SW_IRQ  1839  1        
-ninguna   auto_SW_POLL 231   1        
-
-
--------------------------------------------------------------------------------
-
-Summary for Cross cx_id_multi
-
-
-Samples crossed: cp_iir_id cp_multi
-CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
-TOTAL                              16       15        1       6.25    15      
-Automatically Generated Cross Bins 16       15        1       6.25    15      
-User Defined Cross Bins            0        0         0                       
-
-
-Automatically Generated Cross Bins for cx_id_multi
-
-
-Uncovered bins
-
-cp_iir_id                          cp_multi          COUNT AT LEAST NUMBER 
-[msi , thre , timeout , rda , rls] [mas , dos , una] --    --       15     
-
-
-Covered bins
-
-cp_iir_id cp_multi COUNT AT LEAST 
-ninguna   cero     2070  1        
-
-
-User Defined Cross Bins for cx_id_multi
-
-
-Excluded/Illegal bins
-
-NAME         COUNT STATUS   
-ninguna_pend 0     Excluded 
-id_sin_pend  0     Excluded 
-
-
--------------------------------------------------------------------------------
-
-Summary for Cross cx_id_tl
-
-
-Samples crossed: cp_iir_id cp_tl
-CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
-Automatically Generated Cross Bins 24       1         23      95.83   1       
-
-
-Automatically Generated Cross Bins for cx_id_tl
-
-
-Uncovered bins
-
-cp_iir_id cp_tl     COUNT AT LEAST NUMBER 
-[timeout] [auto[0]] 0     1        1      
-
-
-Covered bins
-
-cp_iir_id cp_tl   COUNT AT LEAST 
-msi       auto[0] 151   1        
-msi       auto[1] 45    1        
-msi       auto[2] 235   1        
-msi       auto[3] 104   1        
-thre      auto[0] 224   1        
-thre      auto[1] 98    1        
-thre      auto[2] 191   1        
-thre      auto[3] 187   1        
-timeout   auto[1] 10    1        
-timeout   auto[2] 103   1        
-timeout   auto[3] 73    1        
-rda       auto[0] 522   1        
-rda       auto[1] 34    1        
-rda       auto[2] 71    1        
-rda       auto[3] 24    1        
-rls       auto[0] 123   1        
-rls       auto[1] 19    1        
-rls       auto[2] 63    1        
-rls       auto[3] 36    1        
-ninguna   auto[0] 1479  1        
-ninguna   auto[1] 131   1        
-ninguna   auto[2] 230   1        
-ninguna   auto[3] 230   1        
-
-
--------------------------------------------------------------------------------
-
-Summary for Cross cx_id_ier
-
-
-Samples crossed: cp_iir_id cp_ier
-CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
-TOTAL                              56       0         56      100.00          
-Automatically Generated Cross Bins 56       0         56      100.00          
-User Defined Cross Bins            0        0         0                       
-
-
-Automatically Generated Cross Bins for cx_id_ier
-
-
-Bins
-
-cp_iir_id cp_ier   COUNT AT LEAST 
-msi       auto[8]  44    1        
-msi       auto[9]  31    1        
-msi       auto[10] 22    1        
-msi       auto[11] 38    1        
-msi       auto[12] 42    1        
-msi       auto[13] 176   1        
-msi       auto[14] 91    1        
-msi       auto[15] 91    1        
-thre      auto[2]  93    1        
-thre      auto[3]  87    1        
-thre      auto[6]  61    1        
-thre      auto[7]  90    1        
-thre      auto[10] 43    1        
-thre      auto[11] 66    1        
-thre      auto[14] 139   1        
-thre      auto[15] 121   1        
-timeout   auto[1]  15    1        
-timeout   auto[3]  3     1        
-timeout   auto[5]  11    1        
-timeout   auto[7]  24    1        
-timeout   auto[9]  5     1        
-timeout   auto[11] 29    1        
-timeout   auto[13] 47    1        
-timeout   auto[15] 52    1        
-rda       auto[1]  88    1        
-rda       auto[3]  72    1        
-rda       auto[5]  48    1        
-rda       auto[7]  132   1        
-rda       auto[9]  78    1        
-rda       auto[11] 37    1        
-rda       auto[13] 62    1        
-rda       auto[15] 134   1        
-rls       auto[4]  48    1        
-rls       auto[5]  9     1        
-rls       auto[6]  24    1        
-rls       auto[7]  30    1        
-rls       auto[12] 17    1        
-rls       auto[13] 36    1        
-rls       auto[14] 39    1        
-rls       auto[15] 38    1        
-ninguna   auto[0]  1329  1        
-ninguna   auto[1]  44    1        
-ninguna   auto[2]  33    1        
-ninguna   auto[3]  17    1        
-ninguna   auto[4]  64    1        
-ninguna   auto[5]  55    1        
-ninguna   auto[6]  17    1        
-ninguna   auto[7]  44    1        
-ninguna   auto[8]  70    1        
-ninguna   auto[9]  64    1        
-ninguna   auto[10] 19    1        
-ninguna   auto[11] 33    1        
-ninguna   auto[12] 55    1        
-ninguna   auto[13] 116   1        
-ninguna   auto[14] 51    1        
-ninguna   auto[15] 59    1        
-
-
-User Defined Cross Bins for cx_id_ier
-
-
-Excluded/Illegal bins
-
-NAME     COUNT STATUS   
-rls_off  0     Excluded 
-rda_off  0     Excluded 
-to_off   0     Excluded 
-thre_off 0     Excluded 
-msi_off  0     Excluded 
-
-
 Group : uart_pkg::uart_cov::cg_reset
 
 ===============================================================================
@@ -459,7 +63,7 @@ NAME   COUNT AT LEAST
 ambos  90    1        
 rx     91    1        
 tx     4     1        
-reposo 650   1        
+reposo 649   1        
 
 
 -------------------------------------------------------------------------------
@@ -477,7 +81,7 @@ User Defined Bins for cp_width
 Bins
 
 NAME   COUNT AT LEAST 
-varios 811   1        
+varios 810   1        
 uno    24    1        
 
 
@@ -514,7 +118,7 @@ ambos   uno      9     1
 rx      varios   80    1        
 rx      uno      11    1        
 tx      varios   4     1        
-reposo  varios   646   1        
+reposo  varios   645   1        
 reposo  uno      4     1        
 
 
@@ -589,12 +193,12 @@ Covered bins
 
 NAME          COUNT AT LEAST 
 baud_out      271   1        
-baud_in       738   1        
-glitch_inicio 127   1        
+baud_in       737   1        
+glitch_inicio 126   1        
 brk           460   1        
 trama         671   1        
 paridad       577   1        
-ok            8703  1        
+ok            8683  1        
 
 
 -------------------------------------------------------------------------------
@@ -615,7 +219,7 @@ NAME            COUNT AT LEAST
 auto_PAR_NONE   2042  1        
 auto_PAR_ODD    2003  1        
 auto_PAR_EVEN   2889  1        
-auto_PAR_STICK1 1859  1        
+auto_PAR_STICK1 1837  1        
 auto_PAR_STICK0 2754  1        
 
 
@@ -637,7 +241,7 @@ NAME    COUNT AT LEAST
 auto[0] 2490  1        
 auto[1] 2526  1        
 auto[2] 3637  1        
-auto[3] 2894  1        
+auto[3] 2872  1        
 
 
 -------------------------------------------------------------------------------
@@ -655,13 +259,13 @@ User Defined Bins for cp_data
 Excluded/Illegal bins
 
 NAME COUNT STATUS   
-otro 10263 Excluded 
+otro 10246 Excluded 
 
 
 Covered bins
 
 NAME COUNT AT LEAST 
-xff  194   1        
+xff  189   1        
 x00  1090  1        
 
 
@@ -700,9 +304,9 @@ Bins
 NAME    COUNT AT LEAST 
 overrun 508   1        
 quince  91    1        
-en_tl   2971  1        
-bajo_tl 4611  1        
-vacia   3184  1        
+en_tl   2955  1        
+bajo_tl 4607  1        
+vacia   3182  1        
 
 
 -------------------------------------------------------------------------------
@@ -723,7 +327,7 @@ NAME COUNT AT LEAST
 tl14 3297  1        
 tl8  2763  1        
 tl4  1683  1        
-tl1  3622  1        
+tl1  3600  1        
 
 
 -------------------------------------------------------------------------------
@@ -741,7 +345,7 @@ User Defined Bins for cp_rd_empty
 Bins
 
 NAME  COUNT AT LEAST 
-vacia 6643  1        
+vacia 6647  1        
 
 
 -------------------------------------------------------------------------------
@@ -776,12 +380,12 @@ baud_out      auto_PAR_STICK0 56    1
 baud_in       auto_PAR_NONE   158   1        
 baud_in       auto_PAR_ODD    122   1        
 baud_in       auto_PAR_EVEN   175   1        
-baud_in       auto_PAR_STICK1 131   1        
+baud_in       auto_PAR_STICK1 130   1        
 baud_in       auto_PAR_STICK0 152   1        
 glitch_inicio auto_PAR_NONE   17    1        
 glitch_inicio auto_PAR_ODD    17    1        
 glitch_inicio auto_PAR_EVEN   39    1        
-glitch_inicio auto_PAR_STICK1 34    1        
+glitch_inicio auto_PAR_STICK1 33    1        
 glitch_inicio auto_PAR_STICK0 20    1        
 brk           auto_PAR_NONE   88    1        
 brk           auto_PAR_ODD    72    1        
@@ -800,7 +404,7 @@ paridad       auto_PAR_STICK0 165   1
 ok            auto_PAR_NONE   1608  1        
 ok            auto_PAR_ODD    1491  1        
 ok            auto_PAR_EVEN   2121  1        
-ok            auto_PAR_STICK1 1409  1        
+ok            auto_PAR_STICK1 1389  1        
 ok            auto_PAR_STICK0 2074  1        
 
 
@@ -842,11 +446,11 @@ baud_out      auto[3] 73    1
 baud_in       auto[0] 154   1        
 baud_in       auto[1] 155   1        
 baud_in       auto[2] 246   1        
-baud_in       auto[3] 183   1        
+baud_in       auto[3] 182   1        
 glitch_inicio auto[0] 19    1        
 glitch_inicio auto[1] 34    1        
 glitch_inicio auto[2] 39    1        
-glitch_inicio auto[3] 35    1        
+glitch_inicio auto[3] 34    1        
 brk           auto[0] 91    1        
 brk           auto[1] 78    1        
 brk           auto[2] 163   1        
@@ -862,7 +466,7 @@ paridad       auto[3] 162   1
 ok            auto[0] 1926  1        
 ok            auto[1] 1900  1        
 ok            auto[2] 2717  1        
-ok            auto[3] 2160  1        
+ok            auto[3] 2140  1        
 
 
 -------------------------------------------------------------------------------
@@ -894,14 +498,14 @@ quince   tl1   43    1
 en_tl    tl14  31    1        
 en_tl    tl8   219   1        
 en_tl    tl4   383   1        
-en_tl    tl1   2338  1        
-bajo_tl  tl14  2221  1        
+en_tl    tl1   2322  1        
+bajo_tl  tl14  2217  1        
 bajo_tl  tl8   1650  1        
 bajo_tl  tl4   740   1        
-vacia    tl14  867   1        
+vacia    tl14  871   1        
 vacia    tl8   781   1        
 vacia    tl4   524   1        
-vacia    tl1   1012  1        
+vacia    tl1   1006  1        
 
 
 User Defined Cross Bins for cx_level_tl
@@ -972,16 +576,16 @@ User Defined Bins for cp_addr
 Bins
 
 NAME    COUNT AT LEAST 
-dbg2    1337  1        
-dbg1    1324  1        
-regs_00 67439 1        
-regs_01 45079 1        
-regs_02 5570  1        
-regs_03 5760  1        
-regs_04 2344  1        
-regs_05 28506 1        
-regs_06 4609  1        
-regs_07 43550 1        
+dbg2    1334  1        
+dbg1    1322  1        
+regs_00 67309 1        
+regs_01 45008 1        
+regs_02 5566  1        
+regs_03 5753  1        
+regs_04 2341  1        
+regs_05 28425 1        
+regs_06 4597  1        
+regs_07 43480 1        
 
 
 -------------------------------------------------------------------------------
@@ -999,8 +603,8 @@ User Defined Bins for cp_rw
 Bins
 
 NAME    COUNT  AT LEAST 
-escribe 88993  1        
-lee     116525 1        
+escribe 88825  1        
+lee     116310 1        
 
 
 -------------------------------------------------------------------------------
@@ -1018,8 +622,8 @@ Automatically Generated Bins for cp_dlab
 Bins
 
 NAME    COUNT  AT LEAST 
-auto[0] 159103 1        
-auto[1] 46415  1        
+auto[0] 158792 1        
+auto[1] 46343  1        
 
 
 -------------------------------------------------------------------------------
@@ -1044,11 +648,11 @@ ninguno 0     1        1
 Covered bins
 
 NAME     COUNT AT LEAST 
-todos    2661  1        
-carril_1 49310 1        
-carril_2 10179 1        
-carril_4 73585 1        
-carril_8 69783 1        
+todos    2656  1        
+carril_1 49233 1        
+carril_2 10163 1        
+carril_4 73433 1        
+carril_8 69650 1        
 
 
 -------------------------------------------------------------------------------
@@ -1069,43 +673,43 @@ Automatically Generated Cross Bins for cx_addr_rw_dlab
 Bins
 
 cp_addr cp_rw   cp_dlab COUNT AT LEAST 
-dbg2    escribe auto[0] 54    1        
+dbg2    escribe auto[0] 53    1        
 dbg2    escribe auto[1] 10    1        
-dbg2    lee     auto[0] 1268  1        
+dbg2    lee     auto[0] 1266  1        
 dbg2    lee     auto[1] 5     1        
 dbg1    escribe auto[0] 27    1        
 dbg1    escribe auto[1] 14    1        
-dbg1    lee     auto[0] 1277  1        
+dbg1    lee     auto[0] 1275  1        
 dbg1    lee     auto[1] 6     1        
-regs_00 escribe auto[0] 25905 1        
-regs_00 escribe auto[1] 11661 1        
-regs_00 lee     auto[0] 19308 1        
-regs_00 lee     auto[1] 10565 1        
-regs_01 escribe auto[0] 11646 1        
-regs_01 escribe auto[1] 11661 1        
-regs_01 lee     auto[0] 11203 1        
-regs_01 lee     auto[1] 10569 1        
-regs_02 escribe auto[0] 1187  1        
-regs_02 lee     auto[0] 4376  1        
+regs_00 escribe auto[0] 25833 1        
+regs_00 escribe auto[1] 11643 1        
+regs_00 lee     auto[0] 19285 1        
+regs_00 lee     auto[1] 10548 1        
+regs_01 escribe auto[0] 11628 1        
+regs_01 escribe auto[1] 11643 1        
+regs_01 lee     auto[0] 11185 1        
+regs_01 lee     auto[1] 10552 1        
+regs_02 escribe auto[0] 1186  1        
+regs_02 lee     auto[0] 4373  1        
 regs_02 lee     auto[1] 7     1        
-regs_03 escribe auto[0] 2626  1        
-regs_03 escribe auto[1] 1852  1        
-regs_03 lee     auto[0] 1275  1        
+regs_03 escribe auto[0] 2623  1        
+regs_03 escribe auto[1] 1850  1        
+regs_03 lee     auto[0] 1273  1        
 regs_03 lee     auto[1] 7     1        
-regs_04 escribe auto[0] 1075  1        
-regs_04 lee     auto[0] 1265  1        
+regs_04 escribe auto[0] 1074  1        
+regs_04 lee     auto[0] 1263  1        
 regs_04 lee     auto[1] 4     1        
 regs_05 escribe auto[0] 37    1        
 regs_05 escribe auto[1] 21    1        
-regs_05 lee     auto[0] 28447 1        
+regs_05 lee     auto[0] 28366 1        
 regs_05 lee     auto[1] 1     1        
 regs_06 escribe auto[0] 59    1        
 regs_06 escribe auto[1] 7     1        
-regs_06 lee     auto[0] 4537  1        
+regs_06 lee     auto[0] 4525  1        
 regs_06 lee     auto[1] 6     1        
-regs_07 escribe auto[0] 21140 1        
+regs_07 escribe auto[0] 21106 1        
 regs_07 escribe auto[1] 11    1        
-regs_07 lee     auto[0] 22391 1        
+regs_07 lee     auto[0] 22355 1        
 regs_07 lee     auto[1] 8     1        
 
 
@@ -1140,16 +744,16 @@ cp_sel             cp_rw COUNT AT LEAST NUMBER
 Covered bins
 
 cp_sel   cp_rw   COUNT AT LEAST 
-todos    escribe 105   1        
-todos    lee     2556  1        
-carril_1 escribe 25629 1        
-carril_1 lee     23681 1        
-carril_2 escribe 1253  1        
-carril_2 lee     8926  1        
-carril_4 escribe 23365 1        
-carril_4 lee     50220 1        
-carril_8 escribe 38641 1        
-carril_8 lee     31142 1        
+todos    escribe 104   1        
+todos    lee     2552  1        
+carril_1 escribe 25590 1        
+carril_1 lee     23643 1        
+carril_2 escribe 1252  1        
+carril_2 lee     8911  1        
+carril_4 escribe 23329 1        
+carril_4 lee     50104 1        
+carril_8 escribe 38550 1        
+carril_8 lee     31100 1        
 
 
 Group : uart_pkg::uart_cov::cg_dl
@@ -1208,11 +812,11 @@ User Defined Bins for cp_dl
 Bins
 
 NAME   COUNT AT LEAST 
-maximo 623   1        
-b4096  2488  1        
-b256   2490  1        
-b17    5066  1        
-rapido 945   1        
+maximo 622   1        
+b4096  2484  1        
+b256   2486  1        
+b17    5058  1        
+rapido 944   1        
 uno    43    1        
 cero   6     1        
 
@@ -1232,8 +836,8 @@ User Defined Bins for cp_order
 Bins
 
 NAME        COUNT AT LEAST 
-lsb_primero 10673 1        
-msb_primero 988   1        
+lsb_primero 10656 1        
+msb_primero 987   1        
 
 
 -------------------------------------------------------------------------------
@@ -1258,19 +862,418 @@ cp_dl  cp_order      COUNT AT LEAST NUMBER
 Covered bins
 
 cp_dl  cp_order    COUNT AT LEAST 
-maximo lsb_primero 622   1        
+maximo lsb_primero 621   1        
 maximo msb_primero 1     1        
-b4096  lsb_primero 2485  1        
+b4096  lsb_primero 2481  1        
 b4096  msb_primero 3     1        
-b256   lsb_primero 2485  1        
+b256   lsb_primero 2481  1        
 b256   msb_primero 5     1        
-b17    lsb_primero 4989  1        
+b17    lsb_primero 4981  1        
 b17    msb_primero 77    1        
 rapido lsb_primero 86    1        
-rapido msb_primero 859   1        
+rapido msb_primero 858   1        
 uno    lsb_primero 6     1        
 uno    msb_primero 37    1        
 cero   msb_primero 6     1        
+
+
+Group : uart_pkg::uart_cov::cg_int
+
+===============================================================================
+Group : uart_pkg::uart_cov::cg_int
+===============================================================================
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING 
+ 97.92 1      100    1        64           64            
+
+
+Source File(s) : 
+
+/mnt/vol_NFS_rh003/Est_Veri_II2026/BLANCO_SAENZ_GERALD_VeriII26/p2_equipo/sim/../tb/coverage/uart_cov.sv
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group   uart_pkg::uart_cov::cg_int
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 34       0         34      100.00  
+Crosses   105      3         102     94.79   
+
+
+Variables for Group  uart_pkg::uart_cov::cg_int
+
+
+VARIABLE    EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_iir_id   6        0         6       100.00  100  1      1        0                    
+cp_ier      16       0         16      100.00  100  1      1        16                   
+cp_sw_mode  2        0         2       100.00  100  1      1        0                    
+cp_multi    4        0         4       100.00  100  1      1        0                    
+cp_tl       4        0         4       100.00  100  1      1        4                    
+cp_int_edge 2        0         2       100.00  100  1      1        0                    
+
+
+Crosses for Group  uart_pkg::uart_cov::cg_int
+
+
+CROSS       EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST PRINT MISSING COMMENT 
+cx_id_mode  12       2         10      83.33   100  1      1        0                     
+cx_id_multi 13       0         13      100.00  100  1      1        0                     
+cx_id_tl    24       1         23      95.83   100  1      1        0                     
+cx_id_ier   56       0         56      100.00  100  1      1        0                     
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_iir_id
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 6        0         6       100.00  
+
+
+User Defined Bins for cp_iir_id
+
+
+Bins
+
+NAME    COUNT AT LEAST 
+msi     535   1        
+thre    699   1        
+timeout 186   1        
+rda     651   1        
+rls     241   1        
+ninguna 2068  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_ier
+
+
+CATEGORY                     EXPECTED UNCOVERED COVERED PERCENT 
+Automatically Generated Bins 16       0         16      100.00  
+
+
+Automatically Generated Bins for cp_ier
+
+
+Bins
+
+NAME     COUNT AT LEAST 
+auto[0]  1327  1        
+auto[1]  147   1        
+auto[2]  126   1        
+auto[3]  179   1        
+auto[4]  112   1        
+auto[5]  123   1        
+auto[6]  101   1        
+auto[7]  320   1        
+auto[8]  114   1        
+auto[9]  178   1        
+auto[10] 84    1        
+auto[11] 203   1        
+auto[12] 114   1        
+auto[13] 437   1        
+auto[14] 320   1        
+auto[15] 495   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_sw_mode
+
+
+CATEGORY                     EXPECTED UNCOVERED COVERED PERCENT 
+Automatically Generated Bins 2        0         2       100.00  
+
+
+Automatically Generated Bins for cp_sw_mode
+
+
+Bins
+
+NAME         COUNT AT LEAST 
+auto_SW_IRQ  3903  1        
+auto_SW_POLL 477   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_multi
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 4        0         4       100.00  
+
+
+User Defined Bins for cp_multi
+
+
+Bins
+
+NAME COUNT AT LEAST 
+mas  69    1        
+dos  293   1        
+una  1954  1        
+cero 2064  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_tl
+
+
+CATEGORY                     EXPECTED UNCOVERED COVERED PERCENT 
+Automatically Generated Bins 4        0         4       100.00  
+
+
+Automatically Generated Bins for cp_tl
+
+
+Bins
+
+NAME    COUNT AT LEAST 
+auto[0] 2496  1        
+auto[1] 337   1        
+auto[2] 893   1        
+auto[3] 654   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_int_edge
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 2        0         2       100.00  
+
+
+User Defined Bins for cp_int_edge
+
+
+Bins
+
+NAME COUNT AT LEAST 
+baja 4803  1        
+sube 4805  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Cross cx_id_mode
+
+
+Samples crossed: cp_iir_id cp_sw_mode
+CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
+Automatically Generated Cross Bins 12       2         10      83.33   2       
+
+
+Automatically Generated Cross Bins for cx_id_mode
+
+
+Uncovered bins
+
+cp_iir_id       cp_sw_mode     COUNT AT LEAST NUMBER 
+[timeout , rda] [auto_SW_POLL] --    --       2      
+
+
+Covered bins
+
+cp_iir_id cp_sw_mode   COUNT AT LEAST 
+msi       auto_SW_IRQ  533   1        
+msi       auto_SW_POLL 2     1        
+thre      auto_SW_IRQ  456   1        
+thre      auto_SW_POLL 243   1        
+timeout   auto_SW_IRQ  186   1        
+rda       auto_SW_IRQ  651   1        
+rls       auto_SW_IRQ  240   1        
+rls       auto_SW_POLL 1     1        
+ninguna   auto_SW_IRQ  1837  1        
+ninguna   auto_SW_POLL 231   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Cross cx_id_multi
+
+
+Samples crossed: cp_iir_id cp_multi
+CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
+TOTAL                              13       0         13      100.00          
+Automatically Generated Cross Bins 13       0         13      100.00          
+User Defined Cross Bins            0        0         0                       
+
+
+Automatically Generated Cross Bins for cx_id_multi
+
+
+Bins
+
+cp_iir_id cp_multi COUNT AT LEAST 
+msi       una      535   1        
+thre      dos      51    1        
+thre      una      648   1        
+timeout   mas      3     1        
+timeout   dos      37    1        
+timeout   una      146   1        
+rda       mas      37    1        
+rda       dos      139   1        
+rda       una      475   1        
+rls       mas      29    1        
+rls       dos      66    1        
+rls       una      146   1        
+ninguna   cero     2064  1        
+
+
+User Defined Cross Bins for cx_id_multi
+
+
+Excluded/Illegal bins
+
+NAME         COUNT STATUS   
+ninguna_pend 0     Excluded 
+id_sin_pend  0     Excluded 
+msi_varias   0     Excluded 
+thre_mas     0     Excluded 
+
+
+-------------------------------------------------------------------------------
+
+Summary for Cross cx_id_tl
+
+
+Samples crossed: cp_iir_id cp_tl
+CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
+Automatically Generated Cross Bins 24       1         23      95.83   1       
+
+
+Automatically Generated Cross Bins for cx_id_tl
+
+
+Uncovered bins
+
+cp_iir_id cp_tl     COUNT AT LEAST NUMBER 
+[timeout] [auto[0]] 0     1        1      
+
+
+Covered bins
+
+cp_iir_id cp_tl   COUNT AT LEAST 
+msi       auto[0] 151   1        
+msi       auto[1] 45    1        
+msi       auto[2] 235   1        
+msi       auto[3] 104   1        
+thre      auto[0] 223   1        
+thre      auto[1] 98    1        
+thre      auto[2] 191   1        
+thre      auto[3] 187   1        
+timeout   auto[1] 10    1        
+timeout   auto[2] 103   1        
+timeout   auto[3] 73    1        
+rda       auto[0] 522   1        
+rda       auto[1] 34    1        
+rda       auto[2] 71    1        
+rda       auto[3] 24    1        
+rls       auto[0] 123   1        
+rls       auto[1] 19    1        
+rls       auto[2] 63    1        
+rls       auto[3] 36    1        
+ninguna   auto[0] 1477  1        
+ninguna   auto[1] 131   1        
+ninguna   auto[2] 230   1        
+ninguna   auto[3] 230   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Cross cx_id_ier
+
+
+Samples crossed: cp_iir_id cp_ier
+CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
+TOTAL                              56       0         56      100.00          
+Automatically Generated Cross Bins 56       0         56      100.00          
+User Defined Cross Bins            0        0         0                       
+
+
+Automatically Generated Cross Bins for cx_id_ier
+
+
+Bins
+
+cp_iir_id cp_ier   COUNT AT LEAST 
+msi       auto[8]  44    1        
+msi       auto[9]  31    1        
+msi       auto[10] 22    1        
+msi       auto[11] 38    1        
+msi       auto[12] 42    1        
+msi       auto[13] 176   1        
+msi       auto[14] 91    1        
+msi       auto[15] 91    1        
+thre      auto[2]  93    1        
+thre      auto[3]  87    1        
+thre      auto[6]  60    1        
+thre      auto[7]  90    1        
+thre      auto[10] 43    1        
+thre      auto[11] 66    1        
+thre      auto[14] 139   1        
+thre      auto[15] 121   1        
+timeout   auto[1]  15    1        
+timeout   auto[3]  3     1        
+timeout   auto[5]  11    1        
+timeout   auto[7]  24    1        
+timeout   auto[9]  5     1        
+timeout   auto[11] 29    1        
+timeout   auto[13] 47    1        
+timeout   auto[15] 52    1        
+rda       auto[1]  88    1        
+rda       auto[3]  72    1        
+rda       auto[5]  48    1        
+rda       auto[7]  132   1        
+rda       auto[9]  78    1        
+rda       auto[11] 37    1        
+rda       auto[13] 62    1        
+rda       auto[15] 134   1        
+rls       auto[4]  48    1        
+rls       auto[5]  9     1        
+rls       auto[6]  24    1        
+rls       auto[7]  30    1        
+rls       auto[12] 17    1        
+rls       auto[13] 36    1        
+rls       auto[14] 39    1        
+rls       auto[15] 38    1        
+ninguna   auto[0]  1327  1        
+ninguna   auto[1]  44    1        
+ninguna   auto[2]  33    1        
+ninguna   auto[3]  17    1        
+ninguna   auto[4]  64    1        
+ninguna   auto[5]  55    1        
+ninguna   auto[6]  17    1        
+ninguna   auto[7]  44    1        
+ninguna   auto[8]  70    1        
+ninguna   auto[9]  64    1        
+ninguna   auto[10] 19    1        
+ninguna   auto[11] 33    1        
+ninguna   auto[12] 55    1        
+ninguna   auto[13] 116   1        
+ninguna   auto[14] 51    1        
+ninguna   auto[15] 59    1        
+
+
+User Defined Cross Bins for cx_id_ier
+
+
+Excluded/Illegal bins
+
+NAME     COUNT STATUS   
+rls_off  0     Excluded 
+rda_off  0     Excluded 
+to_off   0     Excluded 
+thre_off 0     Excluded 
+msi_off  0     Excluded 
 
 
 Group : uart_pkg::uart_cov::cg_reconfig
@@ -1442,12 +1445,12 @@ User Defined Bins for cp_level
 Bins
 
 NAME    COUNT AT LEAST 
-perdida 3226  1        
-quince  741   1        
-media   6801  1        
-poca    7858  1        
-uno     1655  1        
-vacia   5321  1        
+perdida 3217  1        
+quince  738   1        
+media   6771  1        
+poca    7834  1        
+uno     1651  1        
+vacia   5319  1        
 
 
 -------------------------------------------------------------------------------
@@ -1468,7 +1471,7 @@ NAME    COUNT AT LEAST
 auto[0] 6485  1        
 auto[1] 5813  1        
 auto[2] 7283  1        
-auto[3] 6324  1        
+auto[3] 6252  1        
 
 
 -------------------------------------------------------------------------------
@@ -1508,27 +1511,27 @@ cp_level cp_wls  COUNT AT LEAST
 perdida  auto[0] 687   1        
 perdida  auto[1] 847   1        
 perdida  auto[2] 874   1        
-perdida  auto[3] 818   1        
+perdida  auto[3] 809   1        
 quince   auto[0] 168   1        
 quince   auto[1] 194   1        
 quince   auto[2] 212   1        
-quince   auto[3] 167   1        
+quince   auto[3] 164   1        
 media    auto[0] 1529  1        
 media    auto[1] 1648  1        
 media    auto[2] 2000  1        
-media    auto[3] 1624  1        
+media    auto[3] 1594  1        
 poca     auto[0] 1869  1        
 poca     auto[1] 1897  1        
 poca     auto[2] 2254  1        
-poca     auto[3] 1838  1        
+poca     auto[3] 1814  1        
 uno      auto[0] 435   1        
 uno      auto[1] 376   1        
 uno      auto[2] 447   1        
-uno      auto[3] 397   1        
+uno      auto[3] 393   1        
 vacia    auto[0] 1729  1        
 vacia    auto[1] 827   1        
 vacia    auto[2] 1416  1        
-vacia    auto[3] 1349  1        
+vacia    auto[3] 1347  1        
 
 
 Group : uart_pkg::uart_cov::cg_fifo_ctrl
@@ -1593,7 +1596,7 @@ NAME COUNT AT LEAST
 tl14 307   1        
 tl8  310   1        
 tl4  225   1        
-tl1  345   1        
+tl1  344   1        
 
 
 -------------------------------------------------------------------------------
@@ -1612,7 +1615,7 @@ Bins
 
 NAME    COUNT AT LEAST 
 auto[0] 536   1        
-auto[1] 651   1        
+auto[1] 650   1        
 
 
 -------------------------------------------------------------------------------
@@ -1631,7 +1634,7 @@ Bins
 
 NAME    COUNT AT LEAST 
 auto[0] 650   1        
-auto[1] 537   1        
+auto[1] 536   1        
 
 
 -------------------------------------------------------------------------------
@@ -1652,7 +1655,7 @@ NAME   COUNT AT LEAST
 ambos  74    1        
 rx     129   1        
 tx     163   1        
-reposo 821   1        
+reposo 820   1        
 
 
 -------------------------------------------------------------------------------
@@ -1686,7 +1689,7 @@ tl4   auto[1]   auto[1]   58    1
 tl1   auto[0]   auto[0]   88    1        
 tl1   auto[0]   auto[1]   44    1        
 tl1   auto[1]   auto[0]   105   1        
-tl1   auto[1]   auto[1]   108   1        
+tl1   auto[1]   auto[1]   107   1        
 
 
 -------------------------------------------------------------------------------
@@ -1720,7 +1723,7 @@ auto[1]   auto[0]   reposo     231   1
 auto[1]   auto[1]   ambos      21    1        
 auto[1]   auto[1]   rx         32    1        
 auto[1]   auto[1]   tx         51    1        
-auto[1]   auto[1]   reposo     208   1        
+auto[1]   auto[1]   reposo     207   1        
 
 
 Group : uart_pkg::uart_cov::cg_modem
@@ -1786,7 +1789,7 @@ Bins
 
 NAME COUNT AT LEAST 
 dcd  972   1        
-ri   1045  1        
+ri   1044  1        
 dsr  1070  1        
 cts  1135  1        
 
@@ -1806,7 +1809,7 @@ User Defined Bins for cp_edge
 Bins
 
 NAME COUNT AT LEAST 
-baja 2642  1        
+baja 2641  1        
 sube 1580  1        
 
 
@@ -1825,7 +1828,7 @@ Automatically Generated Bins for cp_loop
 Bins
 
 NAME    COUNT AT LEAST 
-auto[0] 3494  1        
+auto[0] 3493  1        
 auto[1] 728   1        
 
 
@@ -1845,7 +1848,7 @@ Bins
 
 NAME COUNT AT LEAST 
 ddcd 640   1        
-teri 657   1        
+teri 656   1        
 ddsr 689   1        
 dcts 694   1        
 
@@ -1865,7 +1868,7 @@ User Defined Bins for cp_teri
 Bins
 
 NAME        COUNT AT LEAST 
-con_ri_baja 406   1        
+con_ri_baja 405   1        
 con_ri_sube 251   1        
 
 
@@ -1895,7 +1898,7 @@ auto[7]  111   1
 auto[8]  39    1        
 auto[9]  95    1        
 auto[10] 50    1        
-auto[11] 74    1        
+auto[11] 73    1        
 auto[12] 49    1        
 auto[13] 77    1        
 auto[14] 43    1        
@@ -1917,7 +1920,7 @@ Automatically Generated Bins for cp_out_loop
 Bins
 
 NAME    COUNT AT LEAST 
-auto[0] 887   1        
+auto[0] 886   1        
 auto[1] 188   1        
 
 
@@ -1941,7 +1944,7 @@ dcd    baja    auto[0] 490   1
 dcd    baja    auto[1] 117   1        
 dcd    sube    auto[0] 306   1        
 dcd    sube    auto[1] 59    1        
-ri     baja    auto[0] 550   1        
+ri     baja    auto[0] 549   1        
 ri     baja    auto[1] 111   1        
 ri     sube    auto[0] 323   1        
 ri     sube    auto[1] 61    1        
@@ -1993,7 +1996,7 @@ auto[9]  auto[0]     80    1
 auto[9]  auto[1]     15    1        
 auto[10] auto[0]     44    1        
 auto[10] auto[1]     6     1        
-auto[11] auto[0]     65    1        
+auto[11] auto[0]     64    1        
 auto[11] auto[1]     9     1        
 auto[12] auto[0]     43    1        
 auto[12] auto[1]     6     1        
@@ -2073,8 +2076,8 @@ Automatically Generated Bins for cp_dr
 Bins
 
 NAME    COUNT AT LEAST 
-auto[0] 9430  1        
-auto[1] 19018 1        
+auto[0] 9391  1        
+auto[1] 18976 1        
 
 
 -------------------------------------------------------------------------------
@@ -2092,7 +2095,7 @@ Automatically Generated Bins for cp_oe
 Bins
 
 NAME    COUNT AT LEAST 
-auto[0] 27994 1        
+auto[0] 27913 1        
 auto[1] 454   1        
 
 
@@ -2111,7 +2114,7 @@ Automatically Generated Bins for cp_pe
 Bins
 
 NAME    COUNT AT LEAST 
-auto[0] 27872 1        
+auto[0] 27791 1        
 auto[1] 576   1        
 
 
@@ -2130,7 +2133,7 @@ Automatically Generated Bins for cp_fe
 Bins
 
 NAME    COUNT AT LEAST 
-auto[0] 27813 1        
+auto[0] 27732 1        
 auto[1] 635   1        
 
 
@@ -2149,7 +2152,7 @@ Automatically Generated Bins for cp_bi
 Bins
 
 NAME    COUNT AT LEAST 
-auto[0] 28076 1        
+auto[0] 27995 1        
 auto[1] 372   1        
 
 
@@ -2168,8 +2171,8 @@ Automatically Generated Bins for cp_thre
 Bins
 
 NAME    COUNT AT LEAST 
-auto[0] 14793 1        
-auto[1] 13655 1        
+auto[0] 14724 1        
+auto[1] 13643 1        
 
 
 -------------------------------------------------------------------------------
@@ -2187,8 +2190,8 @@ Automatically Generated Bins for cp_temt
 Bins
 
 NAME    COUNT AT LEAST 
-auto[0] 15983 1        
-auto[1] 12465 1        
+auto[0] 15910 1        
+auto[1] 12457 1        
 
 
 -------------------------------------------------------------------------------
@@ -2206,7 +2209,7 @@ Automatically Generated Bins for cp_fifo_err
 Bins
 
 NAME    COUNT AT LEAST 
-auto[0] 27055 1        
+auto[0] 26974 1        
 auto[1] 1393  1        
 
 
@@ -2228,7 +2231,7 @@ NAME COUNT AT LEAST
 tl14 7692  1        
 tl8  6703  1        
 tl4  5021  1        
-tl1  9032  1        
+tl1  8951  1        
 
 
 -------------------------------------------------------------------------------
@@ -2246,10 +2249,10 @@ Automatically Generated Bins for cp_wls
 Bins
 
 NAME    COUNT AT LEAST 
-auto[0] 7856  1        
+auto[0] 7854  1        
 auto[1] 5438  1        
 auto[2] 8323  1        
-auto[3] 6831  1        
+auto[3] 6752  1        
 
 
 -------------------------------------------------------------------------------
@@ -2271,7 +2274,7 @@ cp_oe   cp_tl COUNT AT LEAST
 auto[0] tl14  7596  1        
 auto[0] tl8   6575  1        
 auto[0] tl4   4914  1        
-auto[0] tl1   8909  1        
+auto[0] tl1   8828  1        
 auto[1] tl14  96    1        
 auto[1] tl8   128   1        
 auto[1] tl4   107   1        
@@ -2294,10 +2297,10 @@ Automatically Generated Cross Bins for cx_pe_wls
 Bins
 
 cp_pe   cp_wls  COUNT AT LEAST 
-auto[0] auto[0] 7736  1        
+auto[0] auto[0] 7734  1        
 auto[0] auto[1] 5306  1        
 auto[0] auto[2] 8150  1        
-auto[0] auto[3] 6680  1        
+auto[0] auto[3] 6601  1        
 auto[1] auto[0] 120   1        
 auto[1] auto[1] 132   1        
 auto[1] auto[2] 173   1        
@@ -2320,10 +2323,10 @@ Automatically Generated Cross Bins for cx_fe_wls
 Bins
 
 cp_fe   cp_wls  COUNT AT LEAST 
-auto[0] auto[0] 7722  1        
+auto[0] auto[0] 7720  1        
 auto[0] auto[1] 5293  1        
 auto[0] auto[2] 8117  1        
-auto[0] auto[3] 6681  1        
+auto[0] auto[3] 6602  1        
 auto[1] auto[0] 134   1        
 auto[1] auto[1] 145   1        
 auto[1] auto[2] 206   1        
@@ -2346,10 +2349,10 @@ Automatically Generated Cross Bins for cx_bi_wls
 Bins
 
 cp_bi   cp_wls  COUNT AT LEAST 
-auto[0] auto[0] 7787  1        
+auto[0] auto[0] 7785  1        
 auto[0] auto[1] 5375  1        
 auto[0] auto[2] 8180  1        
-auto[0] auto[3] 6734  1        
+auto[0] auto[3] 6655  1        
 auto[1] auto[0] 69    1        
 auto[1] auto[1] 63    1        
 auto[1] auto[2] 143   1        
@@ -2374,9 +2377,9 @@ Automatically Generated Cross Bins for cx_tx
 Bins
 
 cp_thre cp_temt COUNT AT LEAST 
-auto[0] auto[0] 14793 1        
-auto[1] auto[0] 1190  1        
-auto[1] auto[1] 12465 1        
+auto[0] auto[0] 14724 1        
+auto[1] auto[0] 1186  1        
+auto[1] auto[1] 12457 1        
 
 
 User Defined Cross Bins for cx_tx
@@ -2451,8 +2454,8 @@ Automatically Generated Bins for cp_dir
 Bins
 
 NAME            COUNT AT LEAST 
-auto_SER_DIR_TX 18107 1        
-auto_SER_DIR_RX 9441  1        
+auto_SER_DIR_TX 18043 1        
+auto_SER_DIR_RX 9420  1        
 
 
 -------------------------------------------------------------------------------
@@ -2470,7 +2473,7 @@ User Defined Bins for cp_wls
 Bins
 
 NAME COUNT AT LEAST 
-b8   6761  1        
+b8   6676  1        
 b7   8264  1        
 b6   6164  1        
 b5   6359  1        
@@ -2491,7 +2494,7 @@ User Defined Bins for cp_stb
 Bins
 
 NAME COUNT AT LEAST 
-dos  13951 1        
+dos  13866 1        
 uno  13597 1        
 
 
@@ -2513,7 +2516,7 @@ NAME            COUNT AT LEAST
 auto_PAR_NONE   5154  1        
 auto_PAR_ODD    5242  1        
 auto_PAR_EVEN   6548  1        
-auto_PAR_STICK1 4481  1        
+auto_PAR_STICK1 4396  1        
 auto_PAR_STICK0 6123  1        
 
 
@@ -2532,7 +2535,7 @@ Automatically Generated Bins for cp_loop
 Bins
 
 NAME    COUNT AT LEAST 
-auto[0] 27481 1        
+auto[0] 27396 1        
 auto[1] 67    1        
 
 
@@ -2554,7 +2557,7 @@ NAME   COUNT AT LEAST
 b4096  17    1        
 b256   15    1        
 b17    2033  1        
-rapido 24269 1        
+rapido 24184 1        
 uno    1147  1        
 
 
@@ -2573,16 +2576,16 @@ User Defined Bins for cp_data
 Excluded/Illegal bins
 
 NAME COUNT STATUS   
-otro 24374 Excluded 
+otro 24309 Excluded 
 
 
 Covered bins
 
 NAME COUNT AT LEAST 
-xaa  359   1        
-x55  708   1        
-xff  368   1        
-x00  1739  1        
+xaa  355   1        
+x55  704   1        
+xff  360   1        
+x00  1735  1        
 
 
 -------------------------------------------------------------------------------
@@ -2607,8 +2610,8 @@ b8     dos    auto_PAR_ODD    auto_SER_DIR_TX 177   1
 b8     dos    auto_PAR_ODD    auto_SER_DIR_RX 162   1        
 b8     dos    auto_PAR_EVEN   auto_SER_DIR_TX 195   1        
 b8     dos    auto_PAR_EVEN   auto_SER_DIR_RX 119   1        
-b8     dos    auto_PAR_STICK1 auto_SER_DIR_TX 958   1        
-b8     dos    auto_PAR_STICK1 auto_SER_DIR_RX 438   1        
+b8     dos    auto_PAR_STICK1 auto_SER_DIR_TX 894   1        
+b8     dos    auto_PAR_STICK1 auto_SER_DIR_RX 417   1        
 b8     dos    auto_PAR_STICK0 auto_SER_DIR_TX 459   1        
 b8     dos    auto_PAR_STICK0 auto_SER_DIR_RX 407   1        
 b8     uno    auto_PAR_NONE   auto_SER_DIR_TX 650   1        
@@ -2699,9 +2702,9 @@ Automatically Generated Cross Bins for cx_loop
 Bins
 
 cp_dir          cp_loop COUNT AT LEAST 
-auto_SER_DIR_TX auto[0] 18063 1        
+auto_SER_DIR_TX auto[0] 17999 1        
 auto_SER_DIR_TX auto[1] 44    1        
-auto_SER_DIR_RX auto[0] 9418  1        
+auto_SER_DIR_RX auto[0] 9397  1        
 auto_SER_DIR_RX auto[1] 23    1        
 
 
@@ -2727,8 +2730,8 @@ b256       auto_SER_DIR_TX 7     1
 b256       auto_SER_DIR_RX 8     1        
 b17        auto_SER_DIR_TX 1285  1        
 b17        auto_SER_DIR_RX 748   1        
-rapido     auto_SER_DIR_TX 16036 1        
-rapido     auto_SER_DIR_RX 8233  1        
+rapido     auto_SER_DIR_TX 15972 1        
+rapido     auto_SER_DIR_RX 8212  1        
 uno        auto_SER_DIR_TX 771   1        
 uno        auto_SER_DIR_RX 376   1        
 

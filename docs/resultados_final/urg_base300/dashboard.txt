@@ -1,33 +1,33 @@
 Dashboard
 
-Date: Sat Nov 28 15:34:18 2026
+Date: Sat Nov 28 16:40:11 2026
 
 User: BLANCO_SAENZ_GERALD_VeriII26
 
 Version: R-2020.12-SP2
 Command line: urg -full64 -dir simv.vdb -dbname merged -report cov_report -format both
-Number of tests: 301
+Number of tests: 300
 
 -------------------------------------------------------------------------------
 Total Coverage Summary 
 SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT GROUP  
- 91.66  98.27  95.10  96.52  76.92  95.44  87.50  91.87 
+ 91.87  98.28  94.53  96.56  76.92  95.47  88.00  93.33 
 
 
 -------------------------------------------------------------------------------
 Hierarchical coverage data for top-level instances 
 SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT NAME   
- 91.63  98.27  95.10  96.52  76.92  95.44  87.50 tb_top 
+ 91.63  98.28  94.53  96.56  76.92  95.47  88.00 tb_top 
 
 
 -------------------------------------------------------------------------------
 Total Module Definition Coverage Summary 
 SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT 
- 91.61  98.27  95.10  96.45  76.92  95.41  87.50 
+ 91.61  98.28  94.53  96.49  76.92  95.44  88.00 
 
 
 -------------------------------------------------------------------------------
 Total Groups Coverage Summary 
 SCORE  WEIGHT 
- 91.87 1      
+ 93.33 1      
 

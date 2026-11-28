@@ -362,16 +362,16 @@ Total            10    10        100.00  7                 70.00
 Cover Directives for Properties: Details
 
 Name             Attempts  Matches Incomplete 
-c_wb01_rd        513428900 116525  0          
-c_wb01_wait      513428900 205518  0          
-c_wb01_wr        513428900 88993   0          
-c_wb02_ack2      513428900 205518  0          
-c_wb03_ack       513428900 205518  0          
-c_wb04_full      513428900 112598  0          
-c_wb04_rbr_empty 513428900 21943   0          
-c_wb05_f_8bit    513428900 0       0          
-c_wb05_two       513428900 0       0          
-c_wb05_zero      513428900 0       0          
+c_wb01_rd        513257700 116310  0          
+c_wb01_wait      513257700 205135  0          
+c_wb01_wr        513257700 88825   0          
+c_wb02_ack2      513257700 205135  0          
+c_wb03_ack       513257700 205135  0          
+c_wb04_full      513257700 112384  0          
+c_wb04_rbr_empty 513257700 21919   0          
+c_wb05_f_8bit    513257700 0       0          
+c_wb05_two       513257700 0       0          
+c_wb05_zero      513257700 0       0          
 
 
 -------------------------------------------------------------------------------
@@ -828,7 +828,7 @@ Since this is the module's only instance, the coverage report is the same as for
 Module : uart_ser_sva
 ===============================================================================
 SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT 
- 90.04  93.33  76.47  88.71 --      91.67 100.00 
+ 91.08  94.12  78.57  89.86 --      92.86 100.00 
 
 Source File(s) : 
 
@@ -837,7 +837,7 @@ Source File(s) :
 Module self-instances :
 
 SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT NAME                 
- 90.04  93.33  76.47  88.71 --      91.67 100.00 tb_top.dut.u_ser_sva 
+ 91.08  94.12  78.57  89.86 --      92.86 100.00 tb_top.dut.u_ser_sva 
 
 
 
@@ -845,147 +845,177 @@ SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT NAME
 Line Coverage for Module : uart_ser_sva
 
              Line No.   Total   Covered  Percent
-TOTAL                       30       28    93.33
-INITIAL            50        2        1    50.00
-ROUTINE            57        2        2   100.00
-ROUTINE            66        4        3    75.00
-ALWAYS            100       16       16   100.00
-ALWAYS            165        6        6   100.00
+TOTAL                       34       32    94.12
+INITIAL            54        2        1    50.00
+ROUTINE            61        2        2   100.00
+ROUTINE            70        4        3    75.00
+ALWAYS            104       16       16   100.00
+ALWAYS            169        6        6   100.00
+ALWAYS            190        1        1   100.00
+ALWAYS            193        3        3   100.00
 
-49                          string s;
-50         1/2     ==>      if ($value$plusargs("UART_SCB_DUT_BUG_SEV=%s", s)) dut_bug_sev = s;
+53                          string s;
+54         1/2     ==>      if ($value$plusargs("UART_SCB_DUT_BUG_SEV=%s", s)) dut_bug_sev = s;
                         MISSING_ELSE
-51                        end
-52                      
-53                        int unsigned n_fail = 0;       // aserciones falladas 
-54                        int unsigned n_dut_bug = 0;    // diferencias conocidas del DUT
-55                      
-56                        function automatic void rep_err(string id, string msg);
-57         1/1              n_fail++;
-58                      `ifdef UART_SVA_NO_UVM
-59                          $display("[SVA_FAIL] %s: %s (t=%0t)", id, msg, $time);
-60                      `else
-61         1/1              uvm_pkg::uvm_report_error(id, msg, uvm_pkg::UVM_NONE);
-62                      `endif
-63                        endfunction
-64                      
-65                        function automatic void rep_dut_bug(string id, string msg);
-66         1/1              n_dut_bug++;
-67                      `ifdef UART_SVA_NO_UVM
-68                          $display("[SVA_DUT_BUG] %s: %s (t=%0t)", id, msg, $time);
-69                      `else
-70                          // id DUT_BUG para que el test y la regresion las cuenten, el AMB va en el mensaje
-71         1/2     ==>      if (dut_bug_sev == "error") uvm_pkg::uvm_report_error  ("DUT_BUG", {id, ": ", msg}, uvm_pkg::UVM_NONE);
-72         1/1              else                        uvm_pkg::uvm_report_warning("DUT_BUG", {id, ": ", msg}, uvm_pkg::UVM_NONE);
-73                      `endif
-74                        endfunction
-75                      
-76                        // A-SER-01
-77                        property p_ser01_idle;
-78                          (!lcr[6] && (tstate == S_IDLE || tstate == S_POP)) |-> stx_pad_o;
-79                        endproperty
-80                        a_ser01_idle: assert property (p_ser01_idle)
-81                          else rep_err("A-SER-01", "stx no está en 1 sin carácter en curso");
-82                        c_ser01_idle: cover property (!lcr[6] && tstate == S_IDLE && stx_pad_o ##1 tstate == S_POP);
-83                      
-84                        
-85                        property p_ser01_dl0;
-86                          ($past(dl == 16'd0) && stx_pad_o && !lcr[6]) |=> (stx_pad_o || lcr[6]);
-87                        endproperty
-88                        a_ser01_dl0: assert property (p_ser01_dl0)
-89                          else rep_err("A-SER-01", "stx bajó con DL = 0");
-90                        c_ser01_dl0: cover property ((dl == 16'd0 && tf_count != 0 && stx_pad_o) [*8]);
-91                      
-92                       
-93                        // A-SER-02
-94                        logic        stx_q;
-95                        logic [31:0] low_len;     // ciclos seguidos con stx en 0
-96                        logic [15:0] low_dl;      // DL con que empezó la racha
-97                        logic        low_clean;   // racha sin cambios de DL, break ni loopback
-98                      
-99                        always_ff @(posedge wb_clk_i or posedge wb_rst_i) begin
-100        1/1              if (wb_rst_i) begin
-101        1/1                stx_q     <= 1'b1;
-102        1/1                low_len   <= '0;
-103        1/1                low_dl    <= '0;
-104        1/1                low_clean <= 1'b0;
-105                         end else begin
-106        1/1                stx_q <= stx_pad_o;
-107        1/1                if (!stx_pad_o) begin
-108        1/1                  if (stx_q) begin                       // flanco de bajada: empieza el bit de inicio
-109        1/1                    low_len   <= 32'd1;
-110        1/1                    low_dl    <= dl;
-111        1/1                    low_clean <= !lcr[6] && !mcr[4] && !start_dlc;
-112                             end else begin
-113        1/1                    low_len <= low_len + 32'd1;
-114                               // escribir DLL reinicia el contador de baudios aunque el valor sea el mismo
-115        2/2                    if (dl != low_dl || lcr[6] || mcr[4] || start_dlc) low_clean <= 1'b0;
+55                        end
+56                      
+57                        int unsigned n_fail = 0;       // aserciones falladas 
+58                        int unsigned n_dut_bug = 0;    // diferencias conocidas del DUT
+59                      
+60                        function automatic void rep_err(string id, string msg);
+61         1/1              n_fail++;
+62                      `ifdef UART_SVA_NO_UVM
+63                          $display("[SVA_FAIL] %s: %s (t=%0t)", id, msg, $time);
+64                      `else
+65         1/1              uvm_pkg::uvm_report_error(id, msg, uvm_pkg::UVM_NONE);
+66                      `endif
+67                        endfunction
+68                      
+69                        function automatic void rep_dut_bug(string id, string msg);
+70         1/1              n_dut_bug++;
+71                      `ifdef UART_SVA_NO_UVM
+72                          $display("[SVA_DUT_BUG] %s: %s (t=%0t)", id, msg, $time);
+73                      `else
+74                          // id DUT_BUG para que el test y la regresion las cuenten, el AMB va en el mensaje
+75         1/2     ==>      if (dut_bug_sev == "error") uvm_pkg::uvm_report_error  ("DUT_BUG", {id, ": ", msg}, uvm_pkg::UVM_NONE);
+76         1/1              else                        uvm_pkg::uvm_report_warning("DUT_BUG", {id, ": ", msg}, uvm_pkg::UVM_NONE);
+77                      `endif
+78                        endfunction
+79                      
+80                        // A-SER-01
+81                        property p_ser01_idle;
+82                          (!lcr[6] && (tstate == S_IDLE || tstate == S_POP)) |-> stx_pad_o;
+83                        endproperty
+84                        a_ser01_idle: assert property (p_ser01_idle)
+85                          else rep_err("A-SER-01", "stx no está en 1 sin carácter en curso");
+86                        c_ser01_idle: cover property (!lcr[6] && tstate == S_IDLE && stx_pad_o ##1 tstate == S_POP);
+87                      
+88                        
+89                        property p_ser01_dl0;
+90                          ($past(dl == 16'd0) && stx_pad_o && !lcr[6]) |=> (stx_pad_o || lcr[6]);
+91                        endproperty
+92                        a_ser01_dl0: assert property (p_ser01_dl0)
+93                          else rep_err("A-SER-01", "stx bajó con DL = 0");
+94                        c_ser01_dl0: cover property ((dl == 16'd0 && tf_count != 0 && stx_pad_o) [*8]);
+95                      
+96                       
+97                        // A-SER-02
+98                        logic        stx_q;
+99                        logic [31:0] low_len;     // ciclos seguidos con stx en 0
+100                       logic [15:0] low_dl;      // DL con que empezó la racha
+101                       logic        low_clean;   // racha sin cambios de DL, break ni loopback
+102                     
+103                       always_ff @(posedge wb_clk_i or posedge wb_rst_i) begin
+104        1/1              if (wb_rst_i) begin
+105        1/1                stx_q     <= 1'b1;
+106        1/1                low_len   <= '0;
+107        1/1                low_dl    <= '0;
+108        1/1                low_clean <= 1'b0;
+109                         end else begin
+110        1/1                stx_q <= stx_pad_o;
+111        1/1                if (!stx_pad_o) begin
+112        1/1                  if (stx_q) begin                       // flanco de bajada: empieza el bit de inicio
+113        1/1                    low_len   <= 32'd1;
+114        1/1                    low_dl    <= dl;
+115        1/1                    low_clean <= !lcr[6] && !mcr[4] && !start_dlc;
+116                             end else begin
+117        1/1                    low_len <= low_len + 32'd1;
+118                               // escribir DLL reinicia el contador de baudios aunque el valor sea el mismo
+119        2/2                    if (dl != low_dl || lcr[6] || mcr[4] || start_dlc) low_clean <= 1'b0;
                         MISSING_ELSE
-116                             end
-117        1/1                end else if (stx_q) begin
-118        1/1                  low_len <= '0;                         // se conserva un ciclo para la aserción
-119                           end
+120                             end
+121        1/1                end else if (stx_q) begin
+122        1/1                  low_len <= '0;                         // se conserva un ciclo para la aserción
+123                           end
                         MISSING_ELSE
-120                         end
-121                       end
-122                     
-123                       wire stx_rise = stx_pad_o && !stx_q;
-124                     
-125                       wire low_ok = low_clean && dl == low_dl && !lcr[6] && !mcr[4];
+124                         end
+125                       end
 126                     
-127                       property p_ser02_width;
-128                         (stx_rise && low_ok && low_dl != 16'd0) |->
-129                           (low_len >= 32'd16 * low_dl) && (low_len % (32'd16 * low_dl) == 0);
-130                       endproperty
-131                       a_ser02_width: assert property (p_ser02_width)
-132                         else rep_err("A-SER-02", $sformatf("racha en 0 de %0d ciclos con DL = %0d (se esperaba un múltiplo de %0d)",
-133                                                            low_len, low_dl, 16 * low_dl));
-134                       c_ser02_dl1:   cover property (stx_rise && low_ok && low_dl == 16'd1);
-135                       c_ser02_dlgt16: cover property (stx_rise && low_ok && low_dl > 16'd16);
-136                     
-137                       // A-SER-03
-138                       a_ser03_loop: assert property (mcr[4] |-> stx_pad_o)
-139                         else rep_err("A-SER-03", "stx no está en 1 en loopback");
-140                       c_ser03_loop: cover property (mcr[4] && tstate != S_IDLE && stx_pad_o);   // con un carácter en curso
-141                     
-142                       // A-SER-04
-143                       a_ser04_break: assert property ((lcr[6] && !mcr[4]) |-> !stx_pad_o)
-144                         else rep_err("A-SER-04", "stx no está en 0 con LCR[6] = 1");
-145                       c_ser04_break: cover property ($rose(lcr[6]) && !mcr[4] && (tstate == S_START || tstate == S_BYTE || tstate == S_PARITY || tstate == S_STOP));   // break a mitad de carácter
-146                     
-147                       // A-RST-01
-148                       // revisamos un ciclo despues de ver el reset porque el RTL resetea con #1, y si el
-149                       // reset sube justo antes del flanco el valor viejo todavia se muestrea
-150                       property p_rst01;
-151                         @(posedge wb_clk_i) disable iff (1'b0)
-152                           $past(wb_rst_i) |-> (stx_pad_o && !int_o);
-153                       endproperty
-154                       a_rst01: assert property (p_rst01)
-155                         else rep_err("A-RST-01", "stx o int_o incorrectos después del reset");
-156                       c_rst01: cover property (@(posedge wb_clk_i) disable iff (1'b0) wb_rst_i && !$past(wb_rst_i) && $past(tstate) != S_IDLE);   // reset con tráfico
-157                     
-158                       // A-INT-01
-159                       localparam int unsigned INT_WIN = 2;
-160                     
-161                       wire         int_mm_now = (int_o == iir[0]);   // int_o debería ser el complemento de IIR[0]
-162                       logic [7:0]  int_mm_q;                         // ciclos seguidos anteriores con desajuste
-163                     
-164                       always_ff @(posedge wb_clk_i or posedge wb_rst_i) begin
-165        2/2              if (wb_rst_i)                          int_mm_q <= '0;
-166        2/2              else if (!int_mm_now)                  int_mm_q <= '0;
-167        2/2              else if (int_mm_q != 8'hFF)            int_mm_q <= int_mm_q + 8'd1;
+127                       wire stx_rise = stx_pad_o && !stx_q;
+128                     
+129                       wire low_ok = low_clean && dl == low_dl && !lcr[6] && !mcr[4];
+130                     
+131                       property p_ser02_width;
+132                         (stx_rise && low_ok && low_dl != 16'd0) |->
+133                           (low_len >= 32'd16 * low_dl) && (low_len % (32'd16 * low_dl) == 0);
+134                       endproperty
+135                       a_ser02_width: assert property (p_ser02_width)
+136                         else rep_err("A-SER-02", $sformatf("racha en 0 de %0d ciclos con DL = %0d (se esperaba un múltiplo de %0d)",
+137                                                            low_len, low_dl, 16 * low_dl));
+138                       c_ser02_dl1:   cover property (stx_rise && low_ok && low_dl == 16'd1);
+139                       c_ser02_dlgt16: cover property (stx_rise && low_ok && low_dl > 16'd16);
+140                     
+141                       // A-SER-03
+142                       a_ser03_loop: assert property (mcr[4] |-> stx_pad_o)
+143                         else rep_err("A-SER-03", "stx no está en 1 en loopback");
+144                       c_ser03_loop: cover property (mcr[4] && tstate != S_IDLE && stx_pad_o);   // con un carácter en curso
+145                     
+146                       // A-SER-04
+147                       a_ser04_break: assert property ((lcr[6] && !mcr[4]) |-> !stx_pad_o)
+148                         else rep_err("A-SER-04", "stx no está en 0 con LCR[6] = 1");
+149                       c_ser04_break: cover property ($rose(lcr[6]) && !mcr[4] && (tstate == S_START || tstate == S_BYTE || tstate == S_PARITY || tstate == S_STOP));   // break a mitad de carácter
+150                     
+151                       // A-RST-01
+152                       // revisamos un ciclo despues de ver el reset porque el RTL resetea con #1, y si el
+153                       // reset sube justo antes del flanco el valor viejo todavia se muestrea
+154                       property p_rst01;
+155                         @(posedge wb_clk_i) disable iff (1'b0)
+156                           $past(wb_rst_i) |-> (stx_pad_o && !int_o);
+157                       endproperty
+158                       a_rst01: assert property (p_rst01)
+159                         else rep_err("A-RST-01", "stx o int_o incorrectos después del reset");
+160                       c_rst01: cover property (@(posedge wb_clk_i) disable iff (1'b0) wb_rst_i && !$past(wb_rst_i) && $past(tstate) != S_IDLE);   // reset con tráfico
+161                     
+162                       // A-INT-01
+163                       localparam int unsigned INT_WIN = 2;
+164                     
+165                       wire         int_mm_now = (int_o == iir[0]);   // int_o debería ser el complemento de IIR[0]
+166                       logic [7:0]  int_mm_q;                         // ciclos seguidos anteriores con desajuste
+167                     
+168                       always_ff @(posedge wb_clk_i or posedge wb_rst_i) begin
+169        2/2              if (wb_rst_i)                          int_mm_q <= '0;
+170        2/2              else if (!int_mm_now)                  int_mm_q <= '0;
+171        2/2              else if (int_mm_q != 8'hFF)            int_mm_q <= int_mm_q + 8'd1;
+                        MISSING_ELSE
+172                       end
+173                     
+174                       // int_o usa rda_int_pnd pero IIR usa rda_int, si la FIFO de rx baja del nivel
+175                       // sin leer justo en el nivel (limpieza con FCR) int_o se queda pegado en 1
+176                       // al reves, leer en el nivel justo cuando entra otro caracter limpia rda_int_pnd pero rda_int sigue en 1
+177                       a_int01: assert property (!(int_mm_now && int_mm_q == INT_WIN))
+178                         else if ($sampled(int_o && rda_int_pnd && !rda_int))
+179                           rep_dut_bug("AMB-09", $sformatf("int_o = 1 con IIR = %h, rda_int_pnd sigue en 1 sin datos sobre el nivel", iir));
+180                         else if ($sampled(!int_o && !rda_int_pnd && rda_int))
+181                           rep_dut_bug("AMB-09", $sformatf("int_o = 0 con IIR = %h, rda_int_pnd se limpio con la FIFO RX todavia en el nivel", iir));
+182                         else
+183                           rep_err("A-INT-01", $sformatf("int_o = %b con IIR = %h durante más de %0d ciclos", int_o, iir, INT_WIN));
+184                       c_int_rise: cover property ($rose(int_o));
+185                       c_int_fall: cover property ($fell(int_o));
+186                       c_int_lag:  cover property (int_mm_now ##1 !int_mm_now);   // la ventana de tolerancia sí se usa
+187                     
+188                       // AMB-11, si se lee RBR con la FIFO RX vacia y entra un caracter en ese ciclo o el siguiente, el pop se lo lleva
+189                       logic [`UART_FIFO_COUNTER_W-1:0] rf_count_q;   // rf_count en el ciclo de la lectura
+190        1/1            always_ff @(posedge wb_clk_i) rf_count_q <= rf_count;
+191                       wire rx_perdido = rf_pop && rf_count_q == 0 && (rf_push_pulse || rf_count != 0) && !rx_reset;
+192                       always @(posedge wb_clk_i) begin
+193        1/1              if (!wb_rst_i && rx_perdido) begin
+194        1/1                rep_dut_bug("AMB-11", "se leyo RBR con la FIFO RX vacia justo cuando entraba un caracter, el pop se lo lleva y se pierde");
+195                     `ifndef UART_SVA_NO_UVM
+196        1/1                uvm_pkg::uvm_event_pool::get_global("uart_rx_perdido").trigger();   // el scoreboard lo saca de su cola
+197                     `endif
+198                         end
                         MISSING_ELSE
 
 -------------------------------------------------------------------------------
 Cond Coverage for Module : uart_ser_sva
 
                Total   Covered  Percent
-Conditions         17       13    76.47
-Logical            17       13    76.47
+Conditions         28       22    78.57
+Logical            28       22    78.57
 Non-Logical         0        0
 Event               0        0
 
- LINE       111
+ LINE       115
  EXPRESSION (((!lcr[6])) && ((!mcr[4])) && ((!start_dlc)))
              -----1-----    -----2-----    -------3------
 
@@ -995,7 +1025,7 @@ Event               0        0
  1   1   0  Not Covered
  1   1   1  Covered
 
- LINE       115
+ LINE       119
  EXPRESSION ((dl != low_dl) || lcr[6] || mcr[4] || start_dlc)
              -------1------    ---2--    ---3--    ----4----
 
@@ -1006,7 +1036,16 @@ Event               0        0
  0   1   0   0  Covered
  1   0   0   0  Covered
 
- LINE       123
+ LINE       193
+ EXPRESSION (((!wb_rst_i)) && rx_perdido)
+             ------1------    -----2----
+
+-1- -2- Status
+ 0   1  Not Covered
+ 1   0  Covered
+ 1   1  Covered
+
+ LINE       127
  EXPRESSION (stx_pad_o && ((!stx_q)))
              ----1----    -----2----
 
@@ -1015,7 +1054,7 @@ Event               0        0
  1   0  Covered
  1   1  Covered
 
- LINE       125
+ LINE       129
  EXPRESSION (low_clean && (dl == low_dl) && ((!lcr[6])) && ((!mcr[4])))
              ----1----    -------2------    -----3-----    -----4-----
 
@@ -1026,25 +1065,45 @@ Event               0        0
  1   1   1   0  Covered
  1   1   1   1  Covered
 
+ LINE       191
+ EXPRESSION (rf_pop && (rf_count_q == 5'b0) && (rf_push_pulse || (rf_count != 5'b0)) && ((!rx_reset)))
+             ---1--    ----------2---------    ------------------3------------------    ------4------
+
+-1- -2- -3- -4- Status
+ 0   1   1   1  Covered
+ 1   0   1   1  Covered
+ 1   1   0   1  Covered
+ 1   1   1   0  Not Covered
+ 1   1   1   1  Covered
+
+ LINE       191
+ SUB-EXPRESSION (rf_push_pulse || (rf_count != 5'b0))
+                 ------1------    ---------2--------
+
+-1- -2- Status
+ 0   0  Covered
+ 0   1  Covered
+ 1   0  Covered
+
 -------------------------------------------------------------------------------
 Toggle Coverage for Module : uart_ser_sva
                 Total Covered Percent 
-Totals          29    27      93.10   
-Total Bits      248   220     88.71   
-Total Bits 0->1 124   114     91.94   
-Total Bits 1->0 124   106     85.48   
+Totals          35    33      94.29   
+Total Bits      276   248     89.86   
+Total Bits 0->1 138   128     92.75   
+Total Bits 1->0 138   120     86.96   
 
                               
-Ports          21  21  100.00 
-Port Bits      126 126 100.00 
-Port Bits 0->1 63  63  100.00 
-Port Bits 1->0 63  63  100.00 
+Ports          25  25  100.00 
+Port Bits      142 142 100.00 
+Port Bits 0->1 71  71  100.00 
+Port Bits 1->0 71  71  100.00 
 
-                               
-Signals          8   6  75.00  
-Signal Bits      122 94 77.05  
-Signal Bits 0->1 61  51 83.61  
-Signal Bits 1->0 61  43 70.49  
+                                
+Signals          10  8   80.00  
+Signal Bits      134 106 79.10  
+Signal Bits 0->1 67  57  85.07  
+Signal Bits 1->0 67  49  73.13  
 
 Port Details
               Toggle Toggle 1->0 Toggle 0->1 Direction 
@@ -1069,31 +1128,38 @@ tf_count[4:0] Yes    Yes         Yes         INPUT
 start_dlc     Yes    Yes         Yes         INPUT     
 rda_int_pnd   Yes    Yes         Yes         INPUT     
 rda_int       Yes    Yes         Yes         INPUT     
+rf_count[4:0] Yes    Yes         Yes         INPUT     
+rf_push_pulse Yes    Yes         Yes         INPUT     
+rf_pop        Yes    Yes         Yes         INPUT     
+rx_reset      Yes    Yes         Yes         INPUT     
 
 Signal Details
-               Toggle Toggle 1->0 Toggle 0->1 
-stx_q          Yes    Yes         Yes         
-low_len[21:0]  Yes    Yes         Yes         
-low_len[31:22] No     No          No          
-low_dl[7:0]    Yes    Yes         Yes         
-low_dl[15:8]   No     No          Yes         
-low_clean      Yes    Yes         Yes         
-stx_rise       Yes    Yes         Yes         
-low_ok         Yes    Yes         Yes         
-int_mm_now     Yes    Yes         Yes         
-int_mm_q[7:0]  Yes    Yes         Yes         
+                Toggle Toggle 1->0 Toggle 0->1 
+stx_q           Yes    Yes         Yes         
+low_len[21:0]   Yes    Yes         Yes         
+low_len[31:22]  No     No          No          
+low_dl[7:0]     Yes    Yes         Yes         
+low_dl[15:8]    No     No          Yes         
+low_clean       Yes    Yes         Yes         
+stx_rise        Yes    Yes         Yes         
+low_ok          Yes    Yes         Yes         
+int_mm_now      Yes    Yes         Yes         
+int_mm_q[7:0]   Yes    Yes         Yes         
+rf_count_q[4:0] Yes    Yes         Yes         
+rx_perdido      Yes    Yes         Yes         
 
 
 -------------------------------------------------------------------------------
 Branch Coverage for Module : uart_ser_sva
          Line No. Total Covered Percent 
-Branches          12    11      91.67   
-IF       50       2     1       50.00   
-IF       100      6     6       100.00  
-IF       165      4     4       100.00  
+Branches          14    13      92.86   
+IF       54       2     1       50.00   
+IF       104      6     6       100.00  
+IF       169      4     4       100.00  
+IF       193      2     2       100.00  
 
 
-50             if ($value$plusargs("UART_SCB_DUT_BUG_SEV=%s", s)) dut_bug_sev = s;
+54             if ($value$plusargs("UART_SCB_DUT_BUG_SEV=%s", s)) dut_bug_sev = s;
                -1-  
                ==>
                MISSING_ELSE
@@ -1106,37 +1172,37 @@ Branches:
 0   Covered     
 
 
-100            if (wb_rst_i) begin
+104            if (wb_rst_i) begin
                -1-  
-101              stx_q     <= 1'b1;
+105              stx_q     <= 1'b1;
                  ==>
-102              low_len   <= '0;
-103              low_dl    <= '0;
-104              low_clean <= 1'b0;
-105            end else begin
-106              stx_q <= stx_pad_o;
-107              if (!stx_pad_o) begin
+106              low_len   <= '0;
+107              low_dl    <= '0;
+108              low_clean <= 1'b0;
+109            end else begin
+110              stx_q <= stx_pad_o;
+111              if (!stx_pad_o) begin
                  -2-  
-108                if (stx_q) begin                       // flanco de bajada: empieza el bit de inicio
+112                if (stx_q) begin                       // flanco de bajada: empieza el bit de inicio
                    -3-  
-109                  low_len   <= 32'd1;
+113                  low_len   <= 32'd1;
                      ==>
-110                  low_dl    <= dl;
-111                  low_clean <= !lcr[6] && !mcr[4] && !start_dlc;
-112                end else begin
-113                  low_len <= low_len + 32'd1;
-114                  // escribir DLL reinicia el contador de baudios aunque el valor sea el mismo
-115                  if (dl != low_dl || lcr[6] || mcr[4] || start_dlc) low_clean <= 1'b0;
+114                  low_dl    <= dl;
+115                  low_clean <= !lcr[6] && !mcr[4] && !start_dlc;
+116                end else begin
+117                  low_len <= low_len + 32'd1;
+118                  // escribir DLL reinicia el contador de baudios aunque el valor sea el mismo
+119                  if (dl != low_dl || lcr[6] || mcr[4] || start_dlc) low_clean <= 1'b0;
                      -4-  
                      ==>
                      MISSING_ELSE
                      ==>
-116                end
-117              end else if (stx_q) begin
+120                end
+121              end else if (stx_q) begin
                           -5-  
-118                low_len <= '0;                         // se conserva un ciclo para la aserción
+122                low_len <= '0;                         // se conserva un ciclo para la aserción
                    ==>
-119              end
+123              end
                  MISSING_ELSE
                  ==>
 
@@ -1151,13 +1217,13 @@ Branches:
 0   0   -   -   0   Covered 
 
 
-165            if (wb_rst_i)                          int_mm_q <= '0;
+169            if (wb_rst_i)                          int_mm_q <= '0;
                -1-  
                ==>
-166            else if (!int_mm_now)                  int_mm_q <= '0;
+170            else if (!int_mm_now)                  int_mm_q <= '0;
                     -2-  
                ==>
-167            else if (int_mm_q != 8'hFF)            int_mm_q <= int_mm_q + 8'd1;
+171            else if (int_mm_q != 8'hFF)            int_mm_q <= int_mm_q + 8'd1;
                     -3-  
                ==>
                MISSING_ELSE
@@ -1172,13 +1238,31 @@ Branches:
 0   0   0   Covered 
 
 
+193            if (!wb_rst_i && rx_perdido) begin
+               -1-  
+194              rep_dut_bug("AMB-11", "se leyo RBR con la FIFO RX vacia justo cuando entraba un caracter, el pop se lo lleva y se pierde");
+                 ==>
+195        `ifndef UART_SVA_NO_UVM
+196              uvm_pkg::uvm_event_pool::get_global("uart_rx_perdido").trigger();   // el scoreboard lo saca de su cola
+197        `endif
+198            end
+               MISSING_ELSE
+               ==>
+
+Branches:
+
+-1- Status  
+1   Covered 
+0   Covered 
+
+
 -------------------------------------------------------------------------------
 Assert Coverage for Module : uart_ser_sva
                  Total Attempted Percent Succeeded/Matched Percent 
 Assertions       0     0                 0                         
-Cover properties 14    14        100.00  14                100.00  
+Cover properties 15    15        100.00  15                100.00  
 Cover sequences  0     0                 0                         
-Total            14    14        100.00  14                100.00  
+Total            15    15        100.00  15                100.00  
 
 
 
@@ -1187,20 +1271,21 @@ Total            14    14        100.00  14                100.00
 Cover Directives for Properties: Details
 
 Name           Attempts  Matches   Incomplete 
-c_env01        513428900 513425660 0          
-c_int_fall     513428900 4741      0          
-c_int_lag      513428900 3602      1          
-c_int_rise     513428900 4811      0          
-c_mdm01_dtr    513428900 635       0          
-c_mdm01_rts    513428900 521       0          
-c_mdm02        513428900 17154447  127        
-c_rst01        513428900 98        0          
-c_ser01_dl0    513428900 1597302   28         
-c_ser01_idle   513428900 21297     621        
-c_ser02_dl1    513428900 1838      0          
-c_ser02_dlgt16 513428900 3404      0          
-c_ser03_loop   513428900 11809501  0          
-c_ser04_break  513428900 37        0          
+c_env01        513257700 513254464 0          
+c_int_fall     513257700 4735      0          
+c_int_lag      513257700 3602      1          
+c_int_rise     513257700 4805      0          
+c_mdm01_dtr    513257700 634       0          
+c_mdm01_rts    513257700 520       0          
+c_mdm02        513257700 17154447  127        
+c_rst01        513257700 98        0          
+c_rx_perdido   513257700 7         0          
+c_ser01_dl0    513257700 1597302   28         
+c_ser01_idle   513257700 21233     620        
+c_ser02_dl1    513257700 1838      0          
+c_ser02_dlgt16 513257700 3404      0          
+c_ser03_loop   513257700 11809501  0          
+c_ser04_break  513257700 37        0          
 
 
 -------------------------------------------------------------------------------
@@ -1211,19 +1296,19 @@ Module Instance : tb_top.dut.u_ser_sva
 Instance :
 
 SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT 
- 90.04  93.33  76.47  88.71 --      91.67 100.00 
+ 91.08  94.12  78.57  89.86 --      92.86 100.00 
 
 
 Instance's subtree :
 
 SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT 
- 90.04  93.33  76.47  88.71 --      91.67 100.00 
+ 91.08  94.12  78.57  89.86 --      92.86 100.00 
 
 
 Module : 
 
 SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT NAME         
- 90.04  93.33  76.47  88.71 --      91.67 100.00 uart_ser_sva 
+ 91.08  94.12  78.57  89.86 --      92.86 100.00 uart_ser_sva 
 
 
 Parent : 
@@ -5100,7 +5185,7 @@ SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT
 Instance's subtree :
 
 SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT 
- 93.64  98.62  95.92  97.19  87.18  95.44  87.50 
+ 93.64  98.63  95.31  97.22  87.18  95.47  88.00 
 
 
 Module : 
@@ -5120,7 +5205,7 @@ Subtrees :
 SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT NAME         
  99.64 100.00 --      98.92 --     100.00 --     dbg          
  96.34  99.38  97.72  97.65  91.18  95.77 --     regs         
- 90.04  93.33  76.47  88.71 --      91.67 100.00 u_ser_sva    
+ 91.08  94.12  78.57  89.86 --      92.86 100.00 u_ser_sva    
  86.27  75.00  88.89  97.47 --     100.00  70.00 u_wb_sva     
  87.19  98.08 --      98.36  60.00  92.31 --     wb_interface 
 
@@ -6126,7 +6211,7 @@ SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT
 Instance's subtree :
 
 SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT 
- 93.64  98.62  95.92  97.19  87.18  95.44  87.50 
+ 93.64  98.63  95.31  97.22  87.18  95.47  88.00 
 
 
 Module : 
@@ -6144,7 +6229,7 @@ none
 Subtrees :
 
 SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT NAME 
- 93.64  98.62  95.92  97.19  87.18  95.44  87.50 dut  
+ 93.64  98.63  95.31  97.22  87.18  95.47  88.00 dut  
 
 
 

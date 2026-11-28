@@ -1,10 +1,8 @@
-Resumen de la regresión (Sat Nov 28 15:34:18 CST 2026)
-pasaron: 298
+Resumen de la regresión (Sat Nov 28 16:40:11 CST 2026)
+pasaron: 300
 fallaron:
-  logs/base_173.log
-  logs/base_24.log
-diferencias conocidas del DUT (DUT_BUG): 1269
+diferencias conocidas del DUT (DUT_BUG): 1273
 cobertura fusionada (urg):
 Total Coverage Summary 
 SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT GROUP  
- 91.66  98.27  95.10  96.52  76.92  95.44  87.50  91.87 
+ 91.87  98.28  94.53  96.56  76.92  95.47  88.00  93.33 

@@ -1,6 +1,6 @@
-<session version="1.1" release="R-2020.12-SP2" timestp="2026-11-28 21:33:49 GMT">
+<session version="1.1" release="R-2020.12-SP2" timestp="2026-11-28 22:39:44 GMT">
   <info>
-    <attr name="datetime" value="Sat Nov 28 15:34:15 2026
+    <attr name="datetime" value="Sat Nov 28 16:40:09 2026
 "/>
     <attr name="command" value="urg -full64 -dir simv.vdb -dbname merged -report cov_report -format both"/>
     <attr name="top_instance" value="tb_top,uvm_custom_install_verdi_recording"/>
@@ -18,22 +18,19 @@
   </hvp>
   <old_coverage>
   <scope type="top" name="top">
-    <metric name="Line" value="569/579" />
-    <metric name="Cond" value="233/245" />
-    <metric name="Toggle" value="2579/2672" />
+    <metric name="Line" value="573/583" />
+    <metric name="Cond" value="242/256" />
+    <metric name="Toggle" value="2607/2700" />
     <metric name="FSM" value="30/39" />
-    <metric name="Branch" value="314/329" />
-    <metric name="Assert" value="21/24" />
-    <metric name="Group" value="91.8682%" />
+    <metric name="Branch" value="316/331" />
+    <metric name="Assert" value="22/25" />
+    <metric name="Group" value="93.3324%" />
   </scope>
   <scope type="instance" name="top">
   </scope>
   <scope type="group" name="top">
     <scope type="group" name="uart_pkg::uart_cov::cg_reset">
       <metric name="Group" value="80%" />
-    </scope>
-    <scope type="group" name="uart_pkg::uart_cov::cg_int">
-      <metric name="Group" value="80.2083%" />
     </scope>
     <scope type="group" name="uart_pkg::uart_cov::cg_dl">
       <metric name="Group" value="83.3333%" />
@@ -46,6 +43,9 @@
     </scope>
     <scope type="group" name="uart_pkg::uart_cov::cg_reg_access">
       <metric name="Group" value="90.0376%" />
+    </scope>
+    <scope type="group" name="uart_pkg::uart_cov::cg_int">
+      <metric name="Group" value="96.3141%" />
     </scope>
     <scope type="group" name="uart_pkg::uart_cov::cg_reconfig">
       <metric name="Group" value="100%" />
@@ -65,16 +65,16 @@
   </scope>
   <scope type="assert" name="Statistics">
     <scorelist type="total" name="Design Hierarchy Assert">
-      <score name="Assert" value="21/24" />
-      <score name="Score" value="87.50" />
+      <score name="Assert" value="22/25" />
+      <score name="Score" value="88.00" />
     </scorelist>
     <scorelist type="total" name="Module List Assert">
-      <score name="Assert" value="21/24" />
-      <score name="Score" value="87.50" />
+      <score name="Assert" value="22/25" />
+      <score name="Score" value="88.00" />
     </scorelist>
     <scorelist type="total" name="Assertion">
-      <score name="Assert" value="21/24" />
-      <score name="Score" value="87.50" />
+      <score name="Assert" value="22/25" />
+      <score name="Score" value="88.00" />
     </scorelist>
   </scope>
   </old_coverage>
