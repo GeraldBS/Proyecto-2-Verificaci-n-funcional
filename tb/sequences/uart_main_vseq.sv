@@ -21,6 +21,7 @@ class uart_main_vseq extends uart_base_vseq;
       rs = uvm_reg_hw_reset_seq::type_id::create("rs");
       rs.model = p_sequencer.regm;
       rs.start(null, this);
+      revisar_ral();
     end
 
     for (int ep = 1; ep <= cfg().n_episodes; ep++) begin
@@ -30,6 +31,38 @@ class uart_main_vseq extends uart_base_vseq;
       run_episode();
       uvm_event_pool::get_global("uart_ep_end").trigger(); // la cobertura imprime [COV_CURVE] con esto
     end
+  endtask
+
+  // bit bash y access del RAL antes del primer episodio, despues el episodio reprograma todo
+  // vamos registro por registro porque DLL y DLM solo se ven con DLAB = 1 y la secuencia de bloque no lo sabe
+  task revisar_ral();
+    uart_reg_block regm = p_sequencer.regm;
+    uvm_reg_single_bit_bash_seq bb = uvm_reg_single_bit_bash_seq::type_id::create("bb");
+    uvm_reg_single_access_seq acc = uvm_reg_single_access_seq::type_id::create("acc");
+    uvm_reg con_dlab1[] = '{regm.dll, regm.dlm};
+    uvm_status_e status;
+
+    // LCR no entra, su bit 6 manda un break por stx y el bit 7 cambia el mapa a mitad de la prueba
+    regm.lcr.write(status, 8'h03, UVM_FRONTDOOR, regm.dlab0_map, this);
+    // IER tiene bits RO y la access seq de UVM se salta esos registros, asi que solo va en bit bash
+    bb.rg = regm.ier;
+    bb.start(null, this);
+    bb.rg = regm.scr;
+    bb.start(null, this);
+    acc.rg = regm.scr;
+    acc.start(null, this);
+
+    regm.lcr.write(status, 8'h83, UVM_FRONTDOOR, regm.dlab0_map, this);
+    foreach (con_dlab1[i]) begin
+      bb.rg = con_dlab1[i];
+      bb.start(null, this);
+      acc.rg = con_dlab1[i];
+      acc.start(null, this);
+    end
+
+    // dejamos DLAB en 0 e IER apagado como despues del reset
+    regm.lcr.write(status, 8'h03, UVM_FRONTDOOR, regm.dlab1_map, this);
+    regm.ier.write(status, 8'h00, UVM_FRONTDOOR, regm.dlab0_map, this);
   endtask
 
   task run_episode();
