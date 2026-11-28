@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!DOCTYPE cov SYSTEM "ucdb_srcinfo.dtd">
+  <srcinfo name="/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/sim"  >
+    <ucapi_version  major_ver="13"  minor_ver="1"  patch_str="R-2020.12-SP2"  />
+      <fileinfo name="../rtl/raminfr.v"  id="0"  timestamp="1795712505"  />
+      <fileinfo name="../rtl/timescale.v"  id="1"  timestamp="1795712505"  />
+      <fileinfo name="../rtl/uart_debug_if.v"  id="2"  timestamp="1795712505"  />
+      <fileinfo name="../rtl/uart_defines.v"  id="3"  timestamp="1795712505"  />
+      <fileinfo name="../rtl/uart_receiver.v"  id="4"  timestamp="1795712505"  />
+      <fileinfo name="../rtl/uart_regs.v"  id="5"  timestamp="1795712505"  />
+      <fileinfo name="../rtl/uart_rfifo.v"  id="6"  timestamp="1795712505"  />
+      <fileinfo name="../rtl/uart_sync_flops.v"  id="7"  timestamp="1795712505"  />
+      <fileinfo name="../rtl/uart_tfifo.v"  id="8"  timestamp="1795712505"  />
+      <fileinfo name="../rtl/uart_top.v"  id="9"  timestamp="1795712505"  />
+      <fileinfo name="../rtl/uart_transmitter.v"  id="10"  timestamp="1795712505"  />
+      <fileinfo name="../rtl/uart_wb.v"  id="11"  timestamp="1795712505"  />
+      <fileinfo name="../tb/assertions/uart_wb_sva.sv"  id="12"  timestamp="1795740444"  />
+      <fileinfo name="../tb/assertions/uart_ser_sva.sv"  id="13"  timestamp="1795712505"  />
+      <fileinfo name="../tb/wil_smokes/tb_sva_smoke.sv"  id="14"  timestamp="1795740444"  />
+    </srcinfo>

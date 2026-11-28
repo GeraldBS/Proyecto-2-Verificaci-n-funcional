@@ -1,0 +1,44 @@
+{
+    "std": [
+        "std",
+        "reYIK",
+        "module",
+        3
+    ],
+    "uart_debug_if": [
+        "uart_debug_if",
+        "Ic705",
+        "module",
+        15
+    ],
+    "uart_regs": [
+        "uart_regs",
+        "n7isx",
+        "module",
+        17
+    ],
+    "uart_wb": [
+        "uart_wb",
+        "vsJ83",
+        "module",
+        16
+    ],
+    "uart_wb_sva": [
+        "uart_wb_sva",
+        "f5ew6",
+        "module",
+        18
+    ],
+    "tb_sva_smoke": [
+        "tb_sva_smoke",
+        "dn3iS",
+        "module",
+        19
+    ],
+    "...MASTER...": [
+        "SIM",
+        "amcQw",
+        "module",
+        9
+    ]
+}

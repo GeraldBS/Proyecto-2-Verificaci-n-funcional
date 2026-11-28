@@ -1,0 +1,15 @@
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/rtl/raminfr.v
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/rtl/timescale.v
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/rtl/uart_debug_if.v
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/rtl/uart_defines.v
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/rtl/uart_receiver.v
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/rtl/uart_regs.v
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/rtl/uart_rfifo.v
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/rtl/uart_sync_flops.v
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/rtl/uart_tfifo.v
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/rtl/uart_top.v
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/rtl/uart_transmitter.v
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/rtl/uart_wb.v
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/tb/assertions/uart_ser_sva.sv
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/tb/assertions/uart_wb_sva.sv
+/mnt/vol_NFS_rh003/Est_Veri_II2026/ROMAN_RODRIGUEZ_WILBERT_VeriII26/Proyecto-2-Verificaci-n-funcional/tb/wil_smokes/tb_sva_smoke.sv
