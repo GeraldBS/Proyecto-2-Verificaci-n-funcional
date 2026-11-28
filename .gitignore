@@ -1,7 +1,5 @@
 # salidas de vcs, urg y verdi
-simv
-simv.daidir/
-simv.vdb/
+simv*
 csrc/
 ucli.key
 vc_hdrs.h
@@ -12,6 +10,7 @@ cov_report/
 sim/cov_hier.cfg
 novas*
 verdiLog/
+vdCovLog/
 AN.DB/
 DVEfiles/
 .fsm.sch.verilog.xml
