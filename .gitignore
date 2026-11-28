@@ -15,3 +15,5 @@ AN.DB/
 DVEfiles/
 .fsm.sch.verilog.xml
 verdi_config_file
+sim/resumen.txt
+sim/curva_base.csv
