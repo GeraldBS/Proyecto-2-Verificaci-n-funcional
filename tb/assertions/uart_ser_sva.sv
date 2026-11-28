@@ -169,9 +169,12 @@ module uart_ser_sva (
 
   // int_o usa rda_int_pnd pero IIR usa rda_int, si la FIFO de rx baja del nivel
   // sin leer justo en el nivel (limpieza con FCR) int_o se queda pegado en 1
+  // al reves, leer en el nivel justo cuando entra otro caracter limpia rda_int_pnd pero rda_int sigue en 1
   a_int01: assert property (!(int_mm_now && int_mm_q == INT_WIN))
     else if ($sampled(int_o && rda_int_pnd && !rda_int))
       rep_dut_bug("AMB-09", $sformatf("int_o = 1 con IIR = %h, rda_int_pnd sigue en 1 sin datos sobre el nivel", iir));
+    else if ($sampled(!int_o && !rda_int_pnd && rda_int))
+      rep_dut_bug("AMB-09", $sformatf("int_o = 0 con IIR = %h, rda_int_pnd se limpio con la FIFO RX todavia en el nivel", iir));
     else
       rep_err("A-INT-01", $sformatf("int_o = %b con IIR = %h durante más de %0d ciclos", int_o, iir, INT_WIN));
   c_int_rise: cover property ($rose(int_o));
