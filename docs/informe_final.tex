@@ -1,0 +1,596 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\renewcommand{\contentsname}{Contenido}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\refname}{Referencias}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{tabularx,booktabs,array,longtable}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,fit,calc,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{titlesec}
+
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\cod}[1]{\texttt{\detokenize{#1}}}
+% marca lo que falta llenar con la regresion nueva, se ve en negrita en el PDF para que no se nos pase
+\newcommand{\pend}[1]{\textbf{[PENDIENTE: #1]}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+
+\begin{document}
+
+\begin{center}
+{\large Instituto Tecnológico de Costa Rica}\\[2pt]
+Verificación funcional de circuitos integrados, II semestre 2026\\[8pt]
+{\LARGE\bfseries Informe final. Verificación del UART 16550 con UVM}\\[6pt]
+Wilbert Alonso Román Rodríguez \quad Gerald Blanco Sáenz \quad Leonardo Enrique Pérez Sandoval\\[2pt]
+28 de noviembre de 2026
+\end{center}
+
+\medskip
+\noindent\textbf{Resumen.} Construimos un ambiente UVM 1.2 para el UART 16550 de OpenCores con una sola prueba base, 27 plusargs y 20 casos de esquina. La regresión final corrió 620 simulaciones y pasaron 619. La cobertura funcional fusionada es 96.07\,\% y la de código es 98.63 de línea, 95.31 de condición, 97.22 de toggle, 87.18 de FSM y 95.47 de rama. Encontramos cinco diferencias del RTL contra la especificación, entre ellas una pérdida de caracteres en la FIFO RX (AMB-11).
+
+\tableofcontents
+
+%--------------------------------------------------------------
+\section{Introducción y alcance}
+
+El proyecto construye desde cero un ambiente de verificación UVM 1.2 \cite{uvm} para el núcleo UART 16550 de OpenCores \cite{opencores} y busca llegar a 95\,\% de cobertura funcional y de código, justificando lo que no se logre cerrar.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{L{3.6cm}Y}
+\toprule
+Aspecto & Detalle \\
+\midrule
+DUT & \cod{uart16550} de OpenCores (espejo freecores/uart16550, commit \cod{2b0ad80} \cite{freecores}), RTL en Verilog con interfaz Wishbone Rev.~B \\
+Configuración verificada & Bus de datos de 32 bits (\cod{DATA_BUS_WIDTH_8} sin definir), dirección de 5 bits, selección de byte con \cod{wb_sel_i}, registros Debug presentes \\
+Fuera de alcance & Variante de bus de 8 bits y salida \cod{baud_o}. Preferimos cerrar primero la cobertura de la configuración obligatoria \\
+Reloj y divisor & 50 MHz. El ambiente soporta DL de 1 a 65535, la prueba base usa DL de 1 a 255 y el resto se cubre con casos de esquina \\
+Herramientas & Synopsys VCS R-2020.12-SP2 \cite{vcs}, SystemVerilog \cite{sv}, UVM 1.2, cobertura con URG \\
+Documento normativo & \cod{UART_spec.pdf}, Rev.~0.6 \cite{spec} (hay una Rev.~0.6.1 en línea \cite{spec061}). Cuando el RTL difiere lo documentamos como ambigüedad (sección~\ref{sec:amb}) \\
+Repositorio & \url{https://github.com/GeraldBS/Proyecto-2-Verificaci-n-funcional} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+No modificamos el RTL. Si un comportamiento contradice la especificación lo documentamos, y si bloquea la cobertura lo excluimos con justificación.
+
+%--------------------------------------------------------------
+\section{Estado actual del proyecto}
+
+Todos los componentes obligatorios del enunciado están en el repositorio. El código del ambiente suma unas 4\,900 líneas de SystemVerilog en \cod{tb/} y \cod{tests/}, sin contar las pruebas de humo. Los resultados de este informe salen de la regresión final del 28 de noviembre de 2026, corrida sobre el commit \cod{f1e81f4} de \cod{main}. Los resultados se subieron en el commit \cod{caf5bc0}.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{L{4.6cm}L{2.6cm}Y}
+\toprule
+Componente & Estado & Evidencia en el repositorio \\
+\midrule
+Agente Wishbone (driver, monitor, monitor de \cod{int_o}) & Hecho & \cod{tb/wishbone_agent/}, con pausas, retraso de \cod{stb}, \cod{sel} inválido y reset en medio \\
+Agente serie & Hecho & \cod{tb/serial_agent/}, con errores de paridad, trama, break, glitch, baudios y parada corta. Los monitores reportan break y glitch \\
+Agente de módem & Hecho & \cod{tb/modem_agent/} \\
+Configuración y plusargs & Hecho & \cod{tb/config/}, 27 plusargs leídos solo en \cod{parse_plusargs()} \\
+Secuencias y secuencia virtual & Hecho & \cod{tb/sequences/}, \cod{uart_main_vseq} con episodios \\
+RAL (bloque, adaptador, predictor) & Hecho & \cod{tb/register_model/uart_ral.sv}. Reset, bit bash y access al inicio de cada corrida \\
+Scoreboard y modelo de referencia & Hecho & \cod{tb/scoreboard/}, compara TX, RX y \cod{rts}/\cod{dtr} y clasifica diferencias conocidas como \cod{DUT_BUG} \\
+Aserciones SVA con \cod{bind} & Hecho & 17 \cod{assert property} y 25 \cod{cover property} \\
+Cobertura funcional & Hecho & 11 covergroups en \cod{tb/coverage/uart_cov.sv} \\
+Regresión y fusión con URG & Hecho & \cod{sim/regresion.sh} y \cod{sim/Makefile} \\
+Casos de esquina & Hecho & 18 archivos \cod{.args} y dos pruebas de varios episodios \\
+Cierre de cobertura & Hecho & Secciones~\ref{sec:huecos} a~\ref{sec:cierre} \\
+Reporte de errores del DUT & Hecho & Sección~\ref{sec:dut} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Trabajo pendiente}
+\begin{itemize}
+\item Cerrar la falla de A-SER-02 en \cod{reg_noise} semilla 13 (sección~\ref{sec:fallas}).
+\end{itemize}
+
+Lo que quedaba pendiente en la entrega anterior ya está cerrado. El RAL corre bit bash y access, A-SER-02 ya no da falso positivo al apagar el loopback porque la racha en 0 se descarta si hubo cambio de DL, break o loopback, y \cod{int_priority} semilla 23 y \cod{reg_noise} semilla 7 pasan con el código final.
+
+%--------------------------------------------------------------
+
+\section{Estrategia de verificación}
+
+Toda la regresión sale de una sola prueba, \cod{uart_base_test}, más semillas y archivos de plusargs, y no hay pruebas dirigidas con estímulo propio, como pide el enunciado \cite{enunciado}. Con los valores por defecto la prueba puede generar cualquier configuración legal con DL entre 1 y 255 y cualquier tipo de tráfico, así que cada bin alcanzable tiene probabilidad mayor que cero.
+
+\subsection{Prueba base y episodios}
+Cada semilla corre un episodio. La secuencia sortea la configuración de línea (\cod{uart_line_cfg}) y de control (\cod{uart_ctrl_cfg}), programa el UART por Wishbone y ejecuta en paralelo transmisión, recepción, módem, servicio del software y eventos raros, con un límite de tiempo. Después drena las FIFO esperando TEMT, también en loopback. Si hubo reset en medio, reprograma con la misma configuración y manda 1 o 2 caracteres por TX y RX. Antes del primer episodio hace un reset inicial y revisa los valores de reset con el RAL.
+
+\cod{uart_frame_sweep_test} y \cod{uart_multi_ep_test} extienden la base y solo cambian campos de configuración en \cod{test_cfg()}. La primera recorre los 40 formatos de trama y la segunda corre 4 episodios para ver qué deja un reset o una configuración en el siguiente. Ninguna de las dos trae secuencias ni estímulo propio, todo el tráfico sale de \cod{uart_main_vseq} igual que en la base.
+
+\subsection{Reglas de plusargs}
+\begin{itemize}
+\item Los plusargs se leen en un solo lugar, \cod{uart_env_cfg::parse_plusargs()}, y quedan como knobs de los objetos de configuración.
+\item Los objetos se publican con \cod{uvm_config_db} y cada componente toma el suyo. \cod{print_knobs()} imprime cada knob con su valor y origen al inicio de la corrida.
+\item Los nombres tienen la forma \cod{+UART_<BLOQUE>_<KNOB>} y hay 27 en total.
+\item DL = 0 y DL de 256 en adelante no se sortean en la base. Con probabilidades de 1\,\% o menos, 300 semillas no los garantizan, así que pasan a casos de esquina.
+\end{itemize}
+
+\subsection{Casos de esquina}
+Se corren con la misma prueba y un archivo \cod{.args}, salvo CE-05, CE-14 y CE-20, que cambian la clase de prueba.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{L{1.4cm}YL{5.2cm}r}
+\toprule
+ID & Escenario & Archivo o prueba & Semillas \\
+\midrule
+CE-01 & Overrun de la FIFO RX con TL 14 y 5 bits & \cod{rx_overrun_tl14_5bit.args} & 20 \\
+CE-02 & Overrun con TL 1 & \cod{rx_overrun_tl1.args} & 20 \\
+CE-03 & Timeout con cada nivel de disparo & \cod{rx_timeout.args} & 20 \\
+CE-04 & Desborde de la FIFO TX & \cod{tx_overflow.args} & 10 \\
+CE-05 & Los 40 formatos de trama, 4 por semilla & \cod{uart_frame_sweep_test} & 20 \\
+CE-06 & Break en RX y TX & \cod{break.args} & 20 \\
+CE-07 & Glitches en la línea RX & \cod{rx_glitch.args} & 10 \\
+CE-08 & Desviación de baudios dentro y fuera de tolerancia & \cod{baud_dev.args} & 10 \\
+CE-09 & DL de 256 a 4095 & \cod{dl_256_4095.args} & 5 \\
+CE-10 & DL = 0 & \cod{dl_zero.args} & 5 \\
+CE-11 & Loopback con TX y RX & \cod{loopback.args} & 20 \\
+CE-12 & Muchos cambios de módem & \cod{modem_storm.args} & 10 \\
+CE-13 & Prioridad de interrupciones con varias fuentes & \cod{int_priority.args} & 30 \\
+CE-14 & Reset asíncrono frecuente & \cod{reset_storm.args} con \cod{uart_multi_ep_test} & 40 \\
+CE-15 & Ruido de registros, DLAB, scratch y Debug & \cod{reg_noise.args} & 30 \\
+CE-16 & \cod{wb_sel_i} inválido & \cod{wb_bad_sel.args} & 10 \\
+CE-17 & 1.5 y 2 bits de parada con un solo bit del agente & \cod{stop_bits.args} & 20 \\
+CE-18 & DL de 4096 a 65534 & \cod{dl_4096_65534.args} & 3 \\
+CE-19 & DL = 65535 & \cod{dl_65535.args} & 2 \\
+CE-20 & Reprogramación entre episodios & \cod{uart_multi_ep_test} & 15 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+%--------------------------------------------------------------
+\section{Arquitectura del ambiente}
+
+La prueba lee los plusargs y publica la configuración. El secuenciador virtual mueve los tres agentes y todos los monitores alimentan al predictor, al scoreboard y a la cobertura. Las aserciones se enlazan al DUT con \cod{bind}. El objeto \cod{uart_line_cfg} se comparte por referencia entre agentes, scoreboard y cobertura, así que una reconfiguración en medio del episodio la ven todos a la vez.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.82, transform shape,
+  caja/.style={draw, rounded corners=3pt, align=center, font=\small, minimum height=1.2cm, text width=4.6cm, execute at begin node={\hyphenpenalty=10000\relax}},
+  flecha/.style={-{Stealth[length=2mm]}, thick}]
+  \node[caja] (ral)  at (0,7.2)  {\textbf{Modelo RAL}\\ \cod{reg_block}, mapas DLAB 0 y 1};
+  \node[caja] (vsq)  at (5.6,7.2) {\textbf{uart\_virtual\_sequencer}\\ corre \cod{uart_main_vseq}};
+  \node[caja] (cfg)  at (11.2,7.2) {\textbf{Objetos de configuración}\\ 27 plusargs en \cod{config_db}};
+  \node[caja] (wb)   at (0,4.6)  {\textbf{uart\_wb\_agent}\\ driver, monitor y\\ monitor de \cod{int_o}};
+  \node[caja] (ser)  at (5.6,4.6) {\textbf{uart\_ser\_agent}\\ driver a \cod{srx} con errores\\ monitores de \cod{stx} y \cod{srx}};
+  \node[caja] (mdm)  at (11.2,4.6) {\textbf{modem\_agent}\\ driver de \cod{cts, dsr, ri, dcd}\\ monitor de entradas y \cod{rts, dtr}};
+  \node[caja] (pre)  at (0,1.6)  {\textbf{uart\_reg\_predictor}\\ actualiza el espejo del RAL\\ con lo visto en el bus};
+  \node[caja] (scb)  at (5.6,1.6) {\textbf{uart\_scoreboard}\\ compara TX y RX\\ y \cod{rts}, \cod{dtr} contra MCR};
+  \node[caja] (cov)  at (11.2,1.6) {\textbf{uart\_cov}\\ 11 covergroups muestreados\\ desde monitores y modelo};
+  \node[draw, rounded corners=4pt, inner sep=12pt, fit=(ral)(cfg)(pre)(cov)] (env) {};
+  \node[font=\small\bfseries, anchor=north west] at (env.north west) {uart\_env};
+  \node[caja, text width=16cm, minimum height=0.9cm, above=0.7cm of env] (test) {\textbf{uart\_base\_test}, \cod{parse_plusargs()} publica la configuración por \cod{uvm_config_db}};
+  \node[caja, text width=11cm, below=1.4cm of env.south west, anchor=north west] (dut) {\textbf{uart\_top (DUT)}\\ Wishbone, serie \cod{stx}/\cod{srx}, módem, \cod{int_o}};
+  \node[caja, text width=4.6cm, right=0.6cm of dut] (sva) {\textbf{Aserciones SVA (bind)}\\ \cod{uart_wb_sva}, \cod{uart_ser_sva}};
+  \draw[flecha] (test.south) -- (test.south |- env.north);
+  \draw[flecha] (vsq.south) -- ++(0,-0.7) -| (wb.north);
+  \draw[flecha] (vsq.south) -- (ser.north);
+  \draw[flecha] (vsq.south) -- ++(0,-0.7) -| (mdm.north);
+  \draw[flecha,<->] ([xshift=-1cm]ral.south) -- ([xshift=-1cm]wb.north);
+  \draw[thick,dashed] (-2.6,3.0) -- (13.8,3.0) node[pos=0.0,above right,font=\scriptsize]{puertos de análisis};
+  \foreach \a in {wb,ser,mdm} \draw[thick] (\a.south) -- (\a.south |- 0,3.0);
+  \foreach \b/\a in {pre/wb,scb/ser,cov/mdm} \draw[flecha] (\a.south |- 0,3.0) -- (\b.north);
+  \draw[flecha,<->] (env.south -| dut.north) -- node[right,font=\scriptsize]{interfaces virtuales} (dut.north);
+  \draw[thick] (dut.east) -- (sva.west);
+\end{tikzpicture}
+\caption{Arquitectura del ambiente UVM.}
+\end{figure}
+
+\subsection{Componentes}
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{L{4.1cm}L{3.0cm}YL{2.6cm}}
+\toprule
+Componente & Archivo & Responsabilidad & Puertos de análisis \\
+\midrule
+\cod{uart_wb_agent} & \cod{tb/wishbone_agent/} & Hace de CPU. Maneja Wishbone con pausas, retraso de \cod{stb} y \cod{sel} inválido, y observa \cod{int_o} & \cod{ap}, \cod{rst_ap}, \cod{int_ap} \\
+\cod{uart_ser_agent} & \cod{tb/serial_agent/} & Hace de dispositivo remoto. Manda tramas por \cod{srx} con errores y observa \cod{stx} y \cod{srx} & \cod{tx_ap}, \cod{rx_ap} \\
+\cod{modem_agent} & \cod{tb/modem_agent/} & Mueve \cod{cts}, \cod{dsr}, \cod{ri}, \cod{dcd} y observa \cod{rts} y \cod{dtr} & \cod{ap} \\
+\cod{uart_virtual_sequencer} & \cod{tb/sequences/} & Corre \cod{uart_main_vseq} y coordina \cod{wb_sqr}, \cod{ser_sqr} y \cod{mdm_sqr} & \\
+\cod{uart_reg_block}, adaptador y predictor & \cod{tb/register_model/} & Dos mapas (DLAB 0 y 1) y predicción explícita desde el monitor Wishbone & \cod{bus_in} \\
+\cod{uart_scoreboard} & \cod{tb/scoreboard/} & Modelo de las FIFO de datos. Compara TX, RX y \cod{rts}/\cod{dtr} contra MCR y manda eventos a la cobertura & \cod{wb_imp}, \cod{rst_imp}, \cod{int_imp}, \cod{tx_imp}, \cod{rx_imp}, \cod{mdm_imp}, \cod{ap} \\
+\cod{uart_cov} & \cod{tb/coverage/} & 11 covergroups, nunca muestreados desde un driver & \cod{wb_imp}, \cod{int_imp}, \cod{tx_imp}, \cod{rx_imp}, \cod{mdm_imp}, \cod{evt_imp} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los nombres de clases, puertos y campos que comparten las tres partes del ambiente están fijados en \cod{docs/contrato_ambiente.md}.
+
+%--------------------------------------------------------------
+\section{Chequeo y medición}
+
+\subsection{Scoreboard y modelo de referencia}
+El scoreboard sigue lo que ve el monitor Wishbone y no los objetos de configuración, porque el ruido de registros escribe IER, THR y scratch por su cuenta. De las escrituras toma LCR, MCR, FCR y DL. Cada escritura a THR entra a una cola y se compara contra el carácter que sale por \cod{stx}, y cada carácter que entra por \cod{srx} se compara contra lo que se lee de RBR, con la máscara del largo de carácter. Las lecturas de LSR le sirven para no perder la cuenta de la FIFO TX con THRE y TEMT. Los pines \cod{rts} y \cod{dtr} se revisan contra MCR en el siguiente acceso al bus, porque el monitor de módem y el de Wishbone no siempre llegan en orden.
+
+Cuando el modelo ya no puede saber qué carácter va a salir o a leerse (un reset a mitad de carácter, una reconfiguración, la FIFO TX llena o DL en 0), deja de comparar esa dirección hasta que el DUT vuelve a quedar vacío y cuenta esos caracteres como ``sin comparar'' con su motivo. Al final de la corrida imprime cuántos caracteres se compararon bien, cuántos no se compararon y por qué. Las diferencias conocidas AMB-03 y AMB-10 se reportan como \cod{DUT_BUG}, y con AMB-11, que detecta \cod{uart_ser_sva}, el scoreboard saca de su cola el carácter que el DUT perdió. Todas van con la severidad de \cod{+UART_SCB_DUT_BUG_SEV} y no cuentan como error del ambiente. También manda eventos del modelo a la cobertura (\cod{EV_THR_WRITE}, \cod{EV_RX_PUSH}, \cod{EV_RBR_READ}, \cod{EV_RESET}).
+
+La coherencia entre \cod{int_o} e IIR y el valor de MSR en loopback se revisan con aserciones (\cod{a_int01} y \cod{a_mdm02}), no en el scoreboard.
+
+\subsection{Aserciones SVA}
+Tenemos dos módulos enlazados con \cod{bind} al DUT y cada propiedad tiene su \cod{cover property}. En total hay 17 \cod{assert property} y 24 \cod{cover property}.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{L{3.4cm}YL{3.4cm}}
+\toprule
+Familia & Qué verifica & Archivo \\
+\midrule
+\cod{a_wb01}--\cod{a_wb05} & Señales estables hasta el \cod{ack}, \cod{ack} acotado y de un ciclo, ausencia de X, \cod{wb_sel_i} inválido & \cod{uart_wb_sva.sv} \\
+\cod{a_ser01}--\cod{a_ser04} & Reposo de \cod{stx} (también con DL = 0), ancho de bit según DL, \cod{stx} en 1 en loopback, \cod{stx} en 0 con break & \cod{uart_ser_sva.sv} \\
+\cod{a_rst01} & Estado inicial tras un reset en medio del tráfico & \cod{uart_ser_sva.sv} \\
+\cod{a_int01} & \cod{int_o} coherente con IIR dentro de una ventana de tolerancia. Los dos casos de AMB-09 (\cod{int_o} pegado en 1 o en 0) se reportan como \cod{DUT_BUG} & \cod{uart_ser_sva.sv} \\
+\cod{a_mdm01}, \cod{a_mdm02} & Polaridad de \cod{rts} y \cod{dtr}, MSR[7:4] en loopback & \cod{uart_ser_sva.sv} \\
+\cod{a_env01} & Supuesto (\cod{assume}) de entradas sin X & \cod{uart_ser_sva.sv} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Modelo de registros (RAL)}
+\begin{itemize}
+\item Dos mapas, \cod{dlab0_map} y \cod{dlab1_map}, comparten adaptador y secuenciador Wishbone. Los registros que comparten dirección se resuelven con el mapa y con LCR[7].
+\item La predicción es explícita, con \cod{uart_reg_predictor} conectado al monitor Wishbone y la auto predicción apagada. El predictor mira LCR[7] en el espejo para elegir el mapa.
+\item El acceso es por puerta delantera (Wishbone), con rutas HDL hacia \cod{tb_top.dut.regs} para la puerta trasera.
+\item Efectos laterales. Los bits de LSR y MSR se limpian al leer (RC), RBR y THR son volátiles y los revisa el scoreboard, y MCR se revisa por puerta trasera (AMB-02).
+\item \cod{uvm_reg_hw_reset_seq} corre al inicio de \cod{uart_main_vseq} y después la tarea \cod{revisar_ral()} corre bit bash y access antes del primer episodio. El episodio reprograma todo después, así que no cambia el tráfico.
+\item Usamos las versiones de un solo registro porque las de bloque recorren los dos mapas sin saber que DLL y DLM solo responden con DLAB = 1. Son \cod{uvm_reg_single_bit_bash_seq} y \\ \cod{uvm_reg_single_access_seq}. Con DLAB = 0 revisamos IER y SCR, y con DLAB = 1 revisamos DLL y DLM.
+\item Exclusiones. RBR y THR no entran en ninguna prueba de registros porque sus datos los revisa el scoreboard. MCR, LSR, MSR, IIR y FCR no entran en bit bash ni en access, porque MCR se lee como 0x00 (AMB-02), LSR y MSR se limpian al leer, IIR depende de las interrupciones y FCR comparte dirección con IIR. Debug 1 y 2 son de solo lectura. LCR queda fuera porque su bit 6 manda un break por \cod{stx} y su bit 7 cambia de mapa a mitad de la prueba. IER solo entra en bit bash porque la access seq de UVM se salta los registros con campos RO.
+\end{itemize}
+
+\subsection{Cobertura funcional}
+\cod{uart_cov} define 11 covergroups muestreados desde los monitores y desde los eventos del scoreboard.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{L{3cm}YL{4.2cm}}
+\toprule
+Covergroup & Qué mide & Dónde se muestrea \\
+\midrule
+\cod{cg_line_cfg} & Formato de línea (5 a 8 bits, parada, paridad), dirección, loopback, banda de DL & Monitores \cod{stx} y \cod{srx} \\
+\cod{cg_dl} & Valor y orden de escritura del divisor & Monitor Wishbone \\
+\cod{cg_fifo_ctrl} & Nivel de disparo, limpiezas de FIFO y tráfico activo & Monitor Wishbone (FCR) \\
+\cod{cg_tx} & Nivel de la FIFO TX al escribir, escritura perdida, break & Modelo y monitor TX \\
+\cod{cg_rx} & Tipo de error RX, nivel de la FIFO RX, lectura de RBR vacío, parada corta & Monitor RX, modelo y monitor Wishbone \\
+\cod{cg_err} & Bits de LSR (OE, PE, FE, BI, THRE, TEMT) cruzados con TL y formato & Monitor Wishbone (LSR) \\
+\cod{cg_int} & IIR, combinaciones de IER, modo de servicio, fuentes pendientes, flancos de \cod{int_o} & Monitor Wishbone y de interrupción \\
+\cod{cg_modem} & Señal, flanco, loopback, deltas de MSR y TERI & Monitor de módem y Wishbone \\
+\cod{cg_reg_access} & Dirección, lectura o escritura, DLAB y \cod{sel} & Monitor Wishbone \\
+\cod{cg_reset} & Cuándo ocurre el reset y su ancho & Monitor Wishbone \\
+\cod{cg_reconfig} & Registro reconfigurado con tráfico activo & Monitor Wishbone \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%--------------------------------------------------------------
+\section{Ambigüedades entre la especificación y el RTL}\label{sec:amb}
+
+Estas son las diferencias del plan de pruebas \cite{testplan}, con lo que hace el ambiente en cada caso. Las que el RTL no cumple aunque la especificación sea clara se detallan en la sección~\ref{sec:dut}.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{L{1.3cm}L{3.8cm}Y}
+\toprule
+ID & Tema & Qué modelamos \\
+\midrule
+AMB-01 & Scratch en la dirección 7 & El RTL lo tiene aunque la especificación dice que se eliminó. Lo modelamos como registro de 8 bits de lectura y escritura con reset 0x00 \\
+AMB-02 & Lectura de MCR & MCR es de solo escritura y su lectura devuelve 0x00. Su valor real se revisa por puerta trasera \\
+AMB-03 & Polaridad de \cod{rts}, \cod{dtr} y MSR[7:4] & Seguimos la especificación (pines invertidos respecto a MCR). El RTL los deja directos, se reporta como error del DUT \\
+AMB-04 & Condición de TERI & Seguimos la especificación (solo el cambio de RI de bajo a alto). El RTL lo activa con los dos flancos \\
+AMB-05 & \cod{wb_sel_i} con más o menos de un bit activo & No se revisa el dato leído porque nadie define cuál debería ser. Se modela la acción del RTL para no desincronizar el scoreboard \\
+AMB-06 & 1.5 y 2 bits de parada & La especificación y el RTL coinciden. El receptor solo revisa el primer bit de parada \\
+AMB-07 & Lecturas con DLAB = 1 & Con DLAB = 1, leer LSR, MSR o IIR no limpia nada, igual que el RTL \\
+AMB-08 & Layout de Debug 2 & La tabla de la especificación es inconsistente, usamos el layout del RTL con reset 32'h00C00000 \\
+AMB-09 & \cod{int_o} de dato disponible distinto de IIR & Seguimos la especificación. \cod{a_int01} reporta los dos casos como \cod{DUT_BUG} \\
+AMB-10 & Escritura a una FIFO llena & En RX seguimos la especificación y el scoreboard reporta \cod{DUT_BUG}. En TX la especificación no dice nada, así que se deja de comparar hasta TEMT \\
+AMB-11 & Lectura de RBR con la FIFO RX vacía mientras entra un carácter & El carácter no debería perderse. \cod{uart_ser_sva} reporta \cod{DUT_BUG} y el scoreboard no compara ese carácter \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%--------------------------------------------------------------
+\section{Flujo de regresión y repositorio}
+
+Una regresión compila una vez con VCS y corre todas las semillas con el mismo \cod{simv}, cada una con \cod{-cm_name <caso>_<semilla>}. Al final \cod{urg} fusiona la cobertura. La cobertura de código se limita a \cod{tb_top.dut} con \cod{-cm_hier}.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{L{6.4cm}Y}
+\toprule
+Comando (desde \cod{sim/}) & Qué hace \\
+\midrule
+\cod{make} & Compila y corre una semilla \\
+\cod{make run TEST=x SEED=42 ARGS="-f tests/caso.args"} & Repite una corrida sin recompilar \\
+\cod{make humo} & Pruebas de humo de \cod{tests/humo.txt} (no son del plan) \\
+\cod{make check} & Valida el ambiente con 30 semillas de la prueba base \\
+\cod{make regress} & Línea base de 300 semillas \\
+\cod{make corner} & Casos de esquina de \cod{tests/semillas.txt} \\
+\cod{make cov} & Fusiona la cobertura con URG y genera el reporte HTML \\
+\cod{make clean} & Borra la compilación y la base de cobertura para empezar limpio \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cada corrida pasa si su log contiene \cod{RESULT PASA}. \cod{regresion.sh} escribe \cod{resumen.txt} con las corridas que pasaron y fallaron, las diferencias \cod{DUT_BUG} y la cobertura fusionada, y \cod{curva_base.csv} con una fila por semilla de la línea base.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{L{2.4cm}Y}
+\toprule
+Carpeta & Contenido \\
+\midrule
+\cod{rtl/} & RTL del DUT, sin modificar \\
+\cod{tb/} & Interfaces, agentes, configuración, secuencias, RAL, scoreboard, cobertura, aserciones y \cod{tb_top} \\
+\cod{tests/} & \cod{uart_base_test}, \cod{uart_frame_sweep_test}, \cod{uart_multi_ep_test} y pruebas de humo \\
+\cod{sim/} & \cod{filelist.f}, \cod{Makefile}, \cod{regresion.sh} y los \cod{.args} de los casos de esquina \\
+\cod{docs/} & Plan de pruebas, contrato del ambiente, avance E2, enunciado y \cod{resultados_final/} \\
+\cod{doc/} & \cod{UART_spec.pdf} y \cod{CHANGES.txt} del autor del núcleo \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%--------------------------------------------------------------
+\section{Resultados obtenidos}
+Los archivos de esta sección están en \cod{docs/resultados_final/} del repositorio. Los resúmenes de \cod{regresion.sh} están en \cod{resumen_base300.txt} y \cod{resumen_esquinas.txt}, los reportes de URG en \cod{urg_base300/} (solo línea base) y \cod{urg_total/} (base y esquinas), y las semillas donde aparece cada \cod{DUT_BUG} en \cod{dut_bugs_base.txt} y \cod{dut_bugs_esquinas.txt}.
+
+\subsection{Corridas}
+La regresión final corrió 620 simulaciones, las 300 semillas de la línea base y las 320 de los casos de esquina, y pasaron 619. La única que falla es \cod{reg_noise} semilla 13 (sección~\ref{sec:fallas}). Hubo 1273 avisos \cod{DUT_BUG} en la línea base y 2453 en las esquinas, todos de diferencias conocidas.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{L{2.2cm}YL{1.6cm}L{1.6cm}}
+\toprule
+Caso & Archivo o prueba & Corridas & Pasaron \\
+\midrule
+Base & \cod{uart_base_test} & 300 & 300 \\
+CE-01 a CE-12 & Sus archivos \cod{.args} y \cod{uart_frame_sweep_test} & 185 & 185 \\
+CE-13 & \cod{int_priority.args} & 30 & 30 \\
+CE-14 & \cod{reset_storm.args} con \cod{uart_multi_ep_test} & 40 & 40 \\
+CE-15 & \cod{reg_noise.args} & 30 & 29 \\
+CE-16 a CE-20 & Sus archivos \cod{.args} y \cod{uart_multi_ep_test} & 35 & 35 \\
+\midrule
+Total & & 620 & 619 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Cobertura funcional}
+La cobertura funcional fusionada es 96.07\,\%. La línea base sola llega a 93.33\,\%.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{L{3.4cm}L{2.2cm}L{2.4cm}Y}
+\toprule
+Covergroup & Solo base (\%) & Base y esquinas (\%) & Qué falta \\
+\midrule
+\cod{cg_line_cfg} & 89.50 & 100.00 & \\
+\cod{cg_dl} & 83.33 & 97.62 & DL = 0 escrito con el byte bajo primero \\
+\cod{cg_fifo_ctrl} & 100.00 & 100.00 & \\
+\cod{cg_tx} & 100.00 & 100.00 & \\
+\cod{cg_rx} & 87.47 & 87.47 & Glitch aislado y parada corta \\
+\cod{cg_err} & 100.00 & 100.00 & \\
+\cod{cg_int} & 96.31 & 97.92 & Timeout con TL de 1 byte, timeout y dato disponible en modo sondeo \\
+\cod{cg_modem} & 100.00 & 100.00 & \\
+\cod{cg_reg_access} & 90.04 & 90.48 & \cod{wb_sel_i} con varios bits o ninguno \\
+\cod{cg_reset} & 80.00 & 83.33 & Reset en medio de un acceso, reset de un ciclo con TX activo \\
+\cod{cg_reconfig} & 100.00 & 100.00 & \\
+\midrule
+Total & 93.33 & 96.07 & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Cobertura de código}
+Se mide solo \cod{tb_top.dut}. Línea, condición, toggle y rama pasan del 95\,\%. FSM queda en 87.18\,\%, y el promedio de las cinco métricas es 94.76\,\%. Solo con la línea base la cobertura de código es 98.28 de línea, 94.53 de condición, 96.56 de toggle, 76.92 de FSM y 95.47 de rama.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{YL{1.3cm}L{1.3cm}L{1.3cm}L{1.3cm}L{1.3cm}L{1.3cm}}
+\toprule
+Instancia & Línea & Cond. & Toggle & FSM & Rama & Aserc. \\
+\midrule
+\cod{dut} (total) & 98.63 & 95.31 & 97.22 & 87.18 & 95.47 & 88.00 \\
+\cod{regs} & 99.38 & 97.72 & 97.65 & 91.18 & 95.77 & -- \\
+\cod{receiver} & 99.42 & 100.00 & 96.31 & 91.30 & 93.33 & -- \\
+\cod{transmitter} & 99.00 & 100.00 & 100.00 & 90.91 & 93.48 & -- \\
+\cod{i_uart_sync_flops} & 88.89 & -- & 71.43 & -- & 66.67 & -- \\
+\cod{dbg} & 100.00 & -- & 98.92 & -- & 100.00 & -- \\
+\cod{u_ser_sva} & 94.12 & 78.57 & 89.86 & -- & 92.86 & 100.00 \\
+\cod{u_wb_sva} & 75.00 & 88.89 & 97.47 & -- & 100.00 & 70.00 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Aserciones}
+Hay 17 \cod{assert property} y 25 \cod{cover property}. El cover nuevo es \cod{c_rx_perdido}, de AMB-11. Se alcanzaron 22 de los 25 covers (88\,\%). Los tres que faltan son \cod{c_wb05_zero}, \cod{c_wb05_two} y \cod{c_wb05_f_8bit}, los tres de \cod{wb_sel_i} inválido. La única aserción que falla en la regresión final es A-SER-02, en \cod{reg_noise} semilla 13.
+
+\section{Análisis de huecos}\label{sec:huecos}
+\subsection{Corridas fallidas de la regresión}\label{sec:fallas}
+\paragraph{AMB-11, el carácter que se pierde en la FIFO RX.} Antes de la regresión final fallaban varias semillas con \cod{SCB_RX}, el error del scoreboard cuando lo que se lee de RBR no calza con el carácter que entró por \cod{srx}. Con el commit \cod{b9184b3} eran la base 224 y 287 y \cod{frame_sweep} 18. Después de agregar el bit bash, que cambia el escenario de cada semilla, eran la base 173 y 24, \cod{frame_sweep} 15 y \cod{rx_timeout} 18. Las repetimos con \cod{+UVM_VERBOSITY=UVM_HIGH} y en todas pasaba lo mismo. Llegaba un carácter limpio con la FIFO RX vacía mientras la secuencia de software leía RBR, y el carácter no aparecía nunca. RBR devolvía \cod{0x00} o un dato viejo de la RAM de la FIFO (por ejemplo \cod{0x1F} en vez de \cod{0x06}). No hubo escrituras de registros desde la configuración, así que el scoreboard tenía razón en comparar.
+
+La causa está en el RTL (sección~\ref{sec:dut}, AMB-11). Al leer RBR con la FIFO vacía la lectura devuelve el dato viejo de la RAM, pero \cod{rf_pop} llega un ciclo después. Si en el ciclo de la lectura o en el del pop entra un carácter, el pop se lo lleva. Pasa más seguido con DL chico porque los caracteres llegan más rápido mientras el software sondea RBR. \cod{uart_ser_sva} detecta la condición, la reporta como \cod{DUT_BUG} AMB-11 y avisa al scoreboard con un \cod{uvm_event}. El scoreboard saca ese carácter de su cola y lo cuenta como no comparado. Con eso las siete semillas pasan.
+
+En el commit \cod{b9184b3} la base 176 también fallaba, con A-INT-01. Era el segundo caso de AMB-09, y \cod{a_int01} ahora lo reporta como \cod{DUT_BUG}.
+
+\paragraph{\cod{reg_noise} semilla 13.} Falla A-SER-02 con una racha de \cod{stx} en 0 de 161 ciclos con DL = 10, cuando se esperaba un múltiplo de 160. Sobra un ciclo. La aserción descarta la racha si durante ella hubo escritura del divisor, break o loopback, pero CE-15 escribe registros al azar y no confirmamos qué escritura cae justo en el borde del bit de inicio. Queda como falla abierta de la aserción, no del DUT.
+
+\subsection{Huecos de cobertura funcional}
+\begin{itemize}
+\item \cod{cp_err.glitch_desc} (\cod{cg_rx}). El monitor RX descarta el flanco de bajada si a la mitad del bit la línea volvió a 1, sin publicar nada, así que \cod{SER_GLITCH} nunca llega a la cobertura. No se alcanza con el monitor actual.
+\item \cod{cx_id_tl} con timeout y TL de 1 byte (\cod{cg_int}). Con nivel 1, \cod{rda_int} está activo siempre que hay un dato y en IIR tiene prioridad sobre el timeout, así que IIR nunca muestra timeout. Es inalcanzable.
+\item \cod{cx_id_mode} con timeout o dato disponible en modo sondeo (\cod{cg_int}). En sondeo el software atiende por LSR y lee RBR directamente, así que casi nunca lee IIR con esas fuentes pendientes.
+\item \cod{cp_sel} varios y ninguno (\cod{cg_reg_access}). En la regresión final CE-16 no llegó a generar accesos con \cod{wb_sel_i} inválido, y por eso tampoco se alcanzan los covers \cod{c_wb05}.
+\item \cod{cp_when.en_acceso} y \cod{cx_reset} con TX activo y ancho de un ciclo (\cod{cg_reset}). El reset no se sincroniza con los accesos y estas combinaciones son raras. Se alcanzarían con más semillas de CE-14.
+\item \cod{cp_short_stop.solo_uno} (\cod{cg_rx}) y \cod{cx_dl_order} con DL = 0 y el byte bajo primero (\cod{cg_dl}). CE-10 tiene solo 5 semillas y la parada corta casi no se sortea.
+\end{itemize}
+
+\subsection{Huecos de cobertura de código}
+FSM es la única métrica bajo 95\,\%. Las transiciones que faltan están en las máquinas de \cod{regs}, \cod{receiver} y \cod{transmitter}, que quedan alrededor de 91\,\%. \cod{i_uart_sync_flops} tiene toggle y ramas bajos porque es la sincronización de \cod{srx_pad_i} y varias de sus ramas son de reset. Los módulos de aserciones bajan un poco el total, sobre todo \cod{u_wb_sva} por las ramas de \cod{wb_sel_i} inválido que no se ejercitaron.
+
+\subsection{Huecos de aserciones}
+Los tres covers que faltan son de \cod{wb_sel_i} inválido (\cod{c_wb05_zero}, \cod{c_wb05_two} y \cod{c_wb05_f_8bit}), por la misma razón que \cod{cp_sel}. Las 17 aserciones se evaluaron en todas las corridas.
+
+\subsection{Clasificación de los huecos}
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{L{5.2cm}L{3.2cm}Y}
+\toprule
+Hueco & Clase & Acción \\
+\midrule
+\cod{glitch_desc} & Inalcanzable con el monitor & Excluir o hacer que el monitor publique los glitches \\
+Timeout con TL de 1 byte & Inalcanzable por diseño & Excluir con \cod{ignore_bins} \\
+Timeout y dato disponible en sondeo & Raro & Leer IIR también en sondeo \\
+\cod{wb_sel_i} inválido & Estímulo que no se generó & Revisar la inyección de \cod{sel} en CE-16 \\
+Reset en medio de un acceso & Raro & Más semillas de CE-14 \\
+Parada corta y DL = 0 con byte bajo primero & Raro & Más semillas de CE-10 y CE-17 \\
+A-SER-02 en \cod{reg_noise} 13 & Falla abierta & Revisar la escritura cerca del bit de inicio \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Exclusiones justificadas}
+\subsection{Archivo de exclusión de código (\texttt{.el})}
+No usamos archivo \cod{.el}. La cobertura de código fusionada pasa el 95\,\% sin excluir nada (sección~\ref{sec:cierre}), así que preferimos reportar los huecos tal como salen y explicarlos en vez de esconderlos. La única métrica por debajo es FSM, y sus huecos se explican en la sección~\ref{sec:huecos}.
+
+\subsection{Jerarquía medida y módulos de aserciones}
+La cobertura de código se limita a \cod{tb_top.dut} con \cod{-cm_hier} y el archivo \cod{cov_hier.cfg} (\cod{+tree tb_top.dut}), para no medir el banco de pruebas. Los módulos de aserciones \cod{u_ser_sva} y \cod{u_wb_sva} se instancian dentro del DUT con \cod{bind}, así que URG los mide junto al RTL. No los excluimos porque sus líneas y condiciones dicen qué ramas de las propias aserciones se ejercitaron, pero bajan un poco el total del DUT. En la regresión final \cod{u_ser_sva} queda en 94.12 de línea y \cod{u_wb_sva} en 75.00, por las ramas de \cod{wb_sel_i} inválido que no se ejercitaron.
+
+En el RAL las exclusiones son las de \cod{set_test_exclusions()}, explicadas en la sección de chequeo.
+
+%--------------------------------------------------------------
+\section{Errores del DUT encontrados}\label{sec:dut}
+
+Cada uno se reproduce con la prueba base, la semilla y los plusargs indicados. El texto de la especificación sale de \cite{spec} y el comportamiento del RTL lo confirmamos leyendo el código y en simulación.
+
+\subsection{AMB-03, polaridad de \texttt{rts}, \texttt{dtr} y MSR[7:4]}
+\begin{itemize}
+\item Escenario. Cualquier escritura a MCR fuera de loopback, y cualquier cambio de las entradas de módem.
+\item Reproducción. Aparece en casi todas las corridas, por ejemplo la prueba base con semilla 100 o CE-08 (\cod{baud_dev.args}) con semilla 1.
+\item Esperado. Según la especificación, cada pin sale invertido respecto a su bit de MCR y MSR[7:4] es el complemento de las entradas de módem.
+\item Observado. Los pines salen directos, sin invertir, y fuera de loopback MSR[7:4] toma los pads sin invertir. En loopback sí coincide.
+\item Recomendación. Invertir \cod{rts_pad_o}, \cod{dtr_pad_o} y MSR[7:4] fuera de loopback en el RTL, o corregir la especificación si la intención era tener señales activas en alto.
+\end{itemize}
+
+\subsection{AMB-04, TERI con los dos flancos de RI}
+\begin{itemize}
+\item Escenario. Cualquier cambio de \cod{ri_pad_i}, con \cod{+UART_MDM_CHANGES_MAX} alto.
+\item Reproducción. Ningún chequeo lo reporta como \cod{DUT_BUG}, así que no tenemos una semilla anotada. Se ve en la cobertura. El bin \cod{con_ri_baja} de \cod{cp_teri} (\cod{cg_modem}) se muestrea al leer MSR con TERI en 1 cuando el último cambio de RI fue de bajada, y está cubierto en la regresión final. CE-12 (\cod{modem_storm.args}) es el caso que más cambios de RI genera.
+\item Esperado. TERI (MSR[2]) se activa solo cuando RI cambia de bajo a alto.
+\item Observado. En \cod{uart_regs.v}, línea 583, los deltas se calculan con un XOR contra el valor del ciclo anterior para las cuatro entradas, así que TERI se activa también cuando RI baja.
+\item Recomendación. Calcular TERI aparte, solo con el flanco que pide la especificación.
+\end{itemize}
+
+\subsection{AMB-09, \texttt{int\_o} de dato disponible no coincide con IIR}
+\begin{itemize}
+\item Escenario. Hay dos casos. En el primero la FIFO RX está en el nivel de disparo con IER[0] = 1 y se limpia con FCR[1] antes de leerla. En el segundo se lee RBR con la FIFO justo en el nivel en el mismo momento en que entra otro carácter.
+\item Reproducción. Primer caso, prueba base con semilla 176 en la regresión final, o CE-05 (\cod{uart_frame_sweep_test}) con semilla 8 u 11. Segundo caso, CE-05 con semilla 14 en la regresión final. También lo daba la prueba base con semilla 176 (DL = 1) en el commit \cod{b9184b3}, antes del bit bash.
+\item Esperado. La interrupción de dato disponible sigue a la FIFO. \cod{int_o} está en 1 mientras IIR indica dato disponible y baja cuando IIR deja de indicarlo.
+\item Observado. IIR usa \cod{rda_int}, que se recalcula en cada ciclo con \cod{rf_count >= nivel} (\cod{uart_regs.v}, línea 750), pero \cod{int_o} usa \cod{rda_int_pnd}, que se activa solo con el flanco de subida de \cod{rda_int} y se limpia si se lee la FIFO justo cuando \cod{rf_count} es igual al nivel (líneas 812 a 816). En el primer caso, después de la limpieza IIR ya no muestra la interrupción y \cod{int_o} sigue en 1. En el segundo, la lectura limpia \cod{rda_int_pnd} pero el carácter que entra en el mismo ciclo deja \cod{rf_count} en el nivel, así que \cod{rda_int} nunca baja y no hay flanco que vuelva a activar \cod{rda_int_pnd}. IIR queda en 0x04 (dato disponible) con \cod{int_o} en 0.
+\item Recomendación. Que IIR e \cod{int_o} usen la misma condición, por ejemplo calculando \cod{int_o} de dato disponible directamente con \cod{rda_int}.
+\end{itemize}
+
+\subsection{AMB-10, overrun en RX escribe encima del carácter más viejo}
+\begin{itemize}
+\item Escenario. FIFO RX llena y llega otro carácter (casos CE-01 y CE-02).
+\item Reproducción. Prueba base con semilla 11, 114 o 160, o CE-05 (\cod{uart_frame_sweep_test}) con semilla 11, 15 o 18.
+\item Esperado. En overrun la FIFO queda intacta y el carácter nuevo no entra.
+\item Observado. Las FIFO escriben la RAM con \cod{we = push} sin revisar si están llenas. Con la FIFO llena \cod{top} es igual a \cod{bottom}, así que el carácter nuevo queda encima del más viejo y RBR devuelve el carácter del overrun.
+\item Recomendación. Bloquear la escritura cuando la FIFO está llena.
+\end{itemize}
+
+\subsection{AMB-11, leer RBR con la FIFO RX vacía se lleva el carácter que está entrando}
+\begin{itemize}
+\item Escenario. FIFO RX vacía y el software lee RBR justo cuando el receptor guarda un carácter. Pasa más con DL chico y software por sondeo.
+\item Reproducción. Prueba base con semilla 165, 173 o 194, CE-03 (\cod{rx_timeout.args}) con semilla 18, CE-05 (\cod{uart_frame_sweep_test}) con semilla 15 o CE-20 (\cod{uart_multi_ep_test}) con semilla 11.
+\item Esperado. Leer RBR con la FIFO vacía no cambia la FIFO, y el carácter que llega queda disponible para la siguiente lectura.
+\item Observado. RBR devuelve \cod{fifo[bottom]} en el ciclo de la lectura, pero \cod{rf_pop} se activa un ciclo después (\cod{uart_regs.v}, líneas 420 a 431). Si el carácter entra en el ciclo de la lectura, \cod{rf_count} ya vale 1 cuando llega el pop y el caso \cod{2'b01} de \cod{uart_rfifo.v} lo saca. Si entra en el ciclo del pop, el caso \cod{2'b11} (líneas 267 a 271) avanza \cod{bottom} y \cod{top} sin revisar que la FIFO esté vacía. En los dos casos la lectura devuelve un dato viejo y el carácter nuevo se pierde, con \cod{rf_count} en 0.
+\item Recomendación. Decidir el pop con el conteo del ciclo de la lectura y no avanzar \cod{bottom} en el caso \cod{2'b11} cuando \cod{count} es 0.
+\end{itemize}
+
+\section{Cierre de cobertura}\label{sec:cierre}
+\subsection{Curva de saturación de la línea base}
+\cod{curva_base.csv} tiene una fila por semilla de la línea base con la cobertura funcional que alcanza esa semilla sola al terminar su episodio (mensaje \cod{[COV_CURVE]}). En las 300 semillas va de 26.01\,\% a 53.29\,\%, con promedio de 39.32\,\%. Una semilla sola cubre menos de la mitad de los bins porque cada una sortea una sola configuración de línea y de control. La cobertura sube al fusionar semillas con configuraciones distintas, y con las 300 llega a 93.33\,\%.
+
+Este archivo no da la curva acumulada, porque la fusión la hace URG al final y no por semilla. Para dibujarla habría que fusionar con URG las primeras $n$ semillas para varios valores de $n$, y eso lo dejamos como trabajo futuro.
+
+\subsection{Cobertura antes y después de las pruebas adicionales}
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{YL{1.3cm}L{1.3cm}L{1.3cm}L{1.3cm}L{1.3cm}L{1.3cm}L{1.3cm}}
+\toprule
+Regresión & Línea & Cond. & Toggle & FSM & Rama & Aserc. & Grupos \\
+\midrule
+Base, 300 semillas & 98.28 & 94.53 & 96.56 & 76.92 & 95.47 & 88.00 & 93.33 \\
+Base y 20 casos de esquina & 98.63 & 95.31 & 97.22 & 87.18 & 95.47 & 88.00 & 96.07 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los casos de esquina suben sobre todo FSM (10 puntos) y la cobertura funcional (casi 3 puntos). También ayudó el arreglo de \cod{cp_multi}. Ese coverpoint de \cod{cg_int} cuenta las fuentes de interrupción pendientes al leer IIR y no se alimentaba nunca, porque el scoreboard no modela las interrupciones. Ahora \cod{tb_top} toma el conteo del DUT en el ciclo de la lectura. Con eso \cod{cg_int} pasó de 81 a 98\,\%.
+
+\subsection{Bins que solo se alcanzan con plusargs}
+\begin{itemize}
+\item \cod{cg_dl} sube de 83 a 98\,\% con CE-09, CE-10, CE-18 y CE-19, porque DL = 0 y DL de 256 en adelante no se sortean en la base.
+\item \cod{cg_line_cfg} sube de 89.5 a 100\,\% con los casos de esquina, sobre todo CE-05, que recorre los 40 formatos de trama.
+\item \cod{cg_reset} sube de 80 a 83\,\% con CE-14 (reset frecuente).
+\item \cod{cg_int} sube de 96.3 a 97.9\,\% con CE-13 (varias fuentes de interrupción a la vez).
+\end{itemize}
+
+\subsection{Tabla de huecos finales}
+Los huecos que quedan y su clasificación están en la sección~\ref{sec:huecos}. Ninguno impide llegar al 95\,\% de cobertura funcional, y en código solo FSM queda por debajo.
+
+\section{Conclusiones}
+\subsection{Logros}
+\begin{itemize}
+\item Un ambiente UVM 1.2 completo para el UART 16550, con tres agentes, RAL con dos mapas, scoreboard con modelo de las FIFO, 17 aserciones y 11 covergroups, todo manejado desde una sola prueba base con plusargs.
+\item La regresión final llega a 96.07\,\% de cobertura funcional. En código, línea, condición, toggle y rama pasan del 95\,\% y FSM queda en 87.18\,\%.
+\item Encontramos y documentamos cinco diferencias del RTL contra la especificación (AMB-03, AMB-04, AMB-09 con sus dos casos, AMB-10 y AMB-11), cada una con su escenario de reproducción y la línea del RTL que la causa. AMB-11 hace que el DUT pierda caracteres recibidos y salió de investigar fallas que al principio parecían del ambiente.
+\end{itemize}
+
+\subsection{Lecciones aprendidas}
+\begin{itemize}
+\item El scoreboard tiene que seguir al bus y no a los objetos de configuración, porque el ruido de registros cambia cosas que la secuencia no conoce.
+\item Saber cuándo dejar de comparar es tan importante como comparar. Varios falsos errores que corregimos vinieron de casos donde el modelo ya no podía saber qué carácter iba a salir (reset a mitad de carácter, reconfiguración, FIFO llena, DL en 0) y seguía comparando.
+\item Las aserciones con una rama para \cod{DUT_BUG} sirven también para clasificar. Si la condición del error del DUT es exacta, cualquier falla que no calce sigue saliendo como error del ambiente.
+\item Correr con \cod{UVM_HIGH} y filtrar los mensajes del modelo con \cod{grep} alrededor del primer error fue la forma más rápida de diagnosticar una semilla sin abrir formas de onda.
+\end{itemize}
+
+\subsection{Trabajo futuro}
+\begin{itemize}
+\item Cerrar la falla de A-SER-02 en \cod{reg_noise} semilla 13 y revisar la inyección de \cod{wb_sel_i} inválido en CE-16.
+\item Dibujar la curva de cobertura acumulada de la línea base fusionando con URG subconjuntos de semillas.
+\item Hacer que el monitor RX publique los glitches para alcanzar \cod{glitch_desc}, y excluir con \cod{ignore_bins} el timeout con TL de 1 byte, que es inalcanzable.
+\item Medir la variante de bus de 8 bits y la salida \cod{baud_o}, que quedaron fuera de alcance.
+\item Incluir LCR en bit bash con una secuencia propia que deje el bit 6 en 0 y restaure DLAB.
+\end{itemize}
+
+%--------------------------------------------------------------
+\begin{thebibliography}{9}
+\bibitem{opencores} OpenCores, ``UART 16550 core.'' [En línea]. Disponible en \url{https://opencores.org/projects/uart16550}
+\bibitem{freecores} freecores, ``uart16550,'' repositorio de GitHub, commit 2b0ad80. [En línea]. Disponible en \url{https://github.com/freecores/uart16550}
+\bibitem{spec} J. Gorban, ``UART IP Core Specification,'' Rev. 0.6, OpenCores, ago. 2002.
+\bibitem{spec061} J. Gorban, ``UART IP Core Specification,'' Rev. 0.6.1. [En línea]. Disponible en \url{https://uart16550.readthedocs.io/en/latest/uart16550doc.html}
+\bibitem{testplan} W. Román, G. Blanco y L. Pérez, ``Plan de pruebas del UART 16550,'' \cod{docs/Testplan.odt}, Instituto Tecnológico de Costa Rica, 2026.
+\bibitem{enunciado} ``Proyecto UVM, UART 16550,'' enunciado del curso Verificación funcional de circuitos integrados, Instituto Tecnológico de Costa Rica, 2026, \cod{docs/proyecto_uvm_uart16550.html}.
+\bibitem{uvm} Accellera Systems Initiative, \emph{Universal Verification Methodology (UVM) 1.2 Class Reference}, 2014.
+\bibitem{sv} \emph{IEEE Standard for SystemVerilog. Unified Hardware Design, Specification, and Verification Language}, IEEE Std 1800-2017, 2018.
+\bibitem{vcs} Synopsys, \emph{VCS User Guide}, versión R-2020.12.
+\end{thebibliography}
+
+\end{document}
