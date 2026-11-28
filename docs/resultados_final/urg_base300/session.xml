@@ -1,6 +1,6 @@
-<session version="1.1" release="R-2020.12-SP2" timestp="2026-11-26 01:16:10 GMT">
+<session version="1.1" release="R-2020.12-SP2" timestp="2026-11-28 21:33:49 GMT">
   <info>
-    <attr name="datetime" value="Wed Nov 25 19:16:31 2026
+    <attr name="datetime" value="Sat Nov 28 15:34:15 2026
 "/>
     <attr name="command" value="urg -full64 -dir simv.vdb -dbname merged -report cov_report -format both"/>
     <attr name="top_instance" value="tb_top,uvm_custom_install_verdi_recording"/>
@@ -18,24 +18,24 @@
   </hvp>
   <old_coverage>
   <scope type="top" name="top">
-    <metric name="Line" value="569/578" />
-    <metric name="Cond" value="235/245" />
-    <metric name="Toggle" value="2542/2672" />
-    <metric name="FSM" value="29/39" />
-    <metric name="Branch" value="313/329" />
+    <metric name="Line" value="569/579" />
+    <metric name="Cond" value="233/245" />
+    <metric name="Toggle" value="2579/2672" />
+    <metric name="FSM" value="30/39" />
+    <metric name="Branch" value="314/329" />
     <metric name="Assert" value="21/24" />
-    <metric name="Group" value="90.0987%" />
+    <metric name="Group" value="91.8682%" />
   </scope>
   <scope type="instance" name="top">
   </scope>
   <scope type="group" name="top">
-    <scope type="group" name="uart_pkg::uart_cov::cg_dl">
-      <metric name="Group" value="60.9524%" />
+    <scope type="group" name="uart_pkg::uart_cov::cg_reset">
+      <metric name="Group" value="80%" />
     </scope>
     <scope type="group" name="uart_pkg::uart_cov::cg_int">
-      <metric name="Group" value="79.7917%" />
+      <metric name="Group" value="80.2083%" />
     </scope>
-    <scope type="group" name="uart_pkg::uart_cov::cg_reset">
+    <scope type="group" name="uart_pkg::uart_cov::cg_dl">
       <metric name="Group" value="83.3333%" />
     </scope>
     <scope type="group" name="uart_pkg::uart_cov::cg_rx">

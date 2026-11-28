@@ -1,6 +1,6 @@
-<session version="1.1" release="R-2020.12-SP2" timestp="2026-11-26 01:46:16 GMT">
+<session version="1.1" release="R-2020.12-SP2" timestp="2026-11-28 22:07:53 GMT">
   <info>
-    <attr name="datetime" value="Wed Nov 25 19:47:00 2026
+    <attr name="datetime" value="Sat Nov 28 16:08:37 2026
 "/>
     <attr name="command" value="urg -full64 -dir simv.vdb -dbname merged -report cov_report -format both"/>
     <attr name="top_instance" value="tb_top,uvm_custom_install_verdi_recording"/>
@@ -18,19 +18,19 @@
   </hvp>
   <old_coverage>
   <scope type="top" name="top">
-    <metric name="Line" value="572/578" />
-    <metric name="Cond" value="237/245" />
-    <metric name="Toggle" value="2584/2672" />
+    <metric name="Line" value="571/579" />
+    <metric name="Cond" value="235/245" />
+    <metric name="Toggle" value="2597/2672" />
     <metric name="FSM" value="34/39" />
-    <metric name="Branch" value="315/329" />
-    <metric name="Assert" value="22/24" />
-    <metric name="Group" value="94.9676%" />
+    <metric name="Branch" value="314/329" />
+    <metric name="Assert" value="21/24" />
+    <metric name="Group" value="94.5401%" />
   </scope>
   <scope type="instance" name="top">
   </scope>
   <scope type="group" name="top">
     <scope type="group" name="uart_pkg::uart_cov::cg_int">
-      <metric name="Group" value="79.7917%" />
+      <metric name="Group" value="81.0417%" />
     </scope>
     <scope type="group" name="uart_pkg::uart_cov::cg_reset">
       <metric name="Group" value="83.3333%" />
@@ -39,7 +39,10 @@
       <metric name="Group" value="87.4709%" />
     </scope>
     <scope type="group" name="uart_pkg::uart_cov::cg_reg_access">
-      <metric name="Group" value="94.0476%" />
+      <metric name="Group" value="90.4762%" />
+    </scope>
+    <scope type="group" name="uart_pkg::uart_cov::cg_dl">
+      <metric name="Group" value="97.619%" />
     </scope>
     <scope type="group" name="uart_pkg::uart_cov::cg_reconfig">
       <metric name="Group" value="100%" />
@@ -48,9 +51,6 @@
       <metric name="Group" value="100%" />
     </scope>
     <scope type="group" name="uart_pkg::uart_cov::cg_fifo_ctrl">
-      <metric name="Group" value="100%" />
-    </scope>
-    <scope type="group" name="uart_pkg::uart_cov::cg_dl">
       <metric name="Group" value="100%" />
     </scope>
     <scope type="group" name="uart_pkg::uart_cov::cg_modem">
@@ -65,16 +65,16 @@
   </scope>
   <scope type="assert" name="Statistics">
     <scorelist type="total" name="Design Hierarchy Assert">
-      <score name="Assert" value="22/24" />
-      <score name="Score" value="91.67" />
+      <score name="Assert" value="21/24" />
+      <score name="Score" value="87.50" />
     </scorelist>
     <scorelist type="total" name="Module List Assert">
-      <score name="Assert" value="22/24" />
-      <score name="Score" value="91.67" />
+      <score name="Assert" value="21/24" />
+      <score name="Score" value="87.50" />
     </scorelist>
     <scorelist type="total" name="Assertion">
-      <score name="Assert" value="22/24" />
-      <score name="Score" value="91.67" />
+      <score name="Assert" value="21/24" />
+      <score name="Score" value="87.50" />
     </scorelist>
   </scope>
   </old_coverage>
