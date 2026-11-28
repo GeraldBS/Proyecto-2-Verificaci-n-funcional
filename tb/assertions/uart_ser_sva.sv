@@ -30,7 +30,11 @@ module uart_ser_sva (
   // contador de baudios e interrupcion RDA (uart_top.regs)
   input logic                            start_dlc,
   input logic                            rda_int_pnd,
-  input logic                            rda_int
+  input logic                            rda_int,
+  input logic [`UART_FIFO_COUNTER_W-1:0] rf_count,
+  input logic                            rf_push_pulse,
+  input logic                            rf_pop,
+  input logic                            rx_reset
 );
 
   default clocking cb @(posedge wb_clk_i); endclocking
@@ -180,6 +184,18 @@ module uart_ser_sva (
   c_int_rise: cover property ($rose(int_o));
   c_int_fall: cover property ($fell(int_o));
   c_int_lag:  cover property (int_mm_now ##1 !int_mm_now);   // la ventana de tolerancia sí se usa
+
+  // AMB-11, con la FIFO RX vacia el caso push y pop del RTL avanza bottom igual y el caracter que entra se pierde
+  wire rx_perdido = rf_push_pulse && rf_pop && rf_count == 0 && !rx_reset;
+  always @(posedge wb_clk_i) begin
+    if (!wb_rst_i && rx_perdido) begin
+      rep_dut_bug("AMB-11", "se leyo RBR con la FIFO RX vacia en el mismo ciclo en que entro un caracter, el caracter se pierde");
+`ifndef UART_SVA_NO_UVM
+      uvm_pkg::uvm_event_pool::get_global("uart_rx_perdido").trigger();   // el scoreboard lo saca de su cola
+`endif
+    end
+  end
+  c_rx_perdido: cover property (rx_perdido);
 
   // A-MDM-01
   property p_mdm01;

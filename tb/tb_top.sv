@@ -107,7 +107,11 @@ module tb_top;
     .tf_count  (tf_count),
     .start_dlc (regs.start_dlc),
     .rda_int_pnd (regs.rda_int_pnd),
-    .rda_int   (regs.rda_int)
+    .rda_int   (regs.rda_int),
+    .rf_count  (regs.rf_count),
+    .rf_push_pulse (regs.receiver.rf_push_pulse),
+    .rf_pop    (regs.rf_pop),
+    .rx_reset  (regs.rx_reset)
   );
 
   initial begin

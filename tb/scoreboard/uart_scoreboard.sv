@@ -48,6 +48,7 @@ class uart_scoreboard extends uvm_scoreboard;
   bit       pin_visto;              // el monitor solo manda cuando algo cambia, antes de eso no sabemos los pines
   bit       mdm_pend;               // cambio MCR o los pines, falta revisar
   int       n_mdm_ok, n_mdm_amb;
+  bit       rx_perdido_pend;        // la SVA aviso AMB-11 antes de que el monitor mandara el caracter
 
   // Puertos TLM
   uvm_analysis_imp_wb  #(wb_item, uart_scoreboard)       wb_imp;
@@ -82,6 +83,9 @@ class uart_scoreboard extends uvm_scoreboard;
   // al final de cada episodio la secuencia ya vacio TX y RX, asi que ahi revisamos y empezamos limpio
   virtual task run_phase(uvm_phase phase);
     uvm_event ep_end = uvm_event_pool::get_global("uart_ep_end");
+    fork
+      vigilar_rx_perdido();
+    join_none
     forever begin
       ep_end.wait_trigger();
       // si la secuencia no llego a ver TEMT lo que quedo en la FIFO TX sale en el siguiente episodio
@@ -125,7 +129,23 @@ class uart_scoreboard extends uvm_scoreboard;
     thr_en_loop = 0;
     temt_visto = 1;   // con el reset las FIFO quedan vacias
     mdm_pend = 1;   // MCR vuelve a 0 y los pines tienen que seguirlo
+    rx_perdido_pend = 0;
   endfunction
+
+  // AMB-11, la SVA ve que el DUT perdio el caracter que estaba entrando, lo sacamos de la cola para no compararlo
+  task vigilar_rx_perdido();
+    uvm_event perdido = uvm_event_pool::get_global("uart_rx_perdido");
+    forever begin
+      perdido.wait_trigger();
+      // el monitor avisa en la mitad de la parada, antes del push del DUT, asi que normalmente ya esta en la cola
+      if (rx_q.size() > 0) begin
+        void'(rx_q.pop_back());
+        n_skip++;
+        sin_comparar["AMB-11 caracter perdido"]++;
+      end else rx_perdido_pend = 1;
+      `uvm_info("SCB", "AMB-11: el DUT perdio el caracter que entraba, no se compara", UVM_MEDIUM)
+    end
+  endtask
 
   // mascara de los bits de dato validos segun LCR[1:0] (5 a 8 bits)
   function bit [7:0] data_mask();
@@ -437,6 +457,14 @@ class uart_scoreboard extends uvm_scoreboard;
     if (dl_val == 0) begin
       n_skip++;
       sin_comparar["DL = 0"]++;
+      return;
+    end
+
+    // la SVA ya aviso que este se perdio (AMB-11)
+    if (rx_perdido_pend) begin
+      rx_perdido_pend = 0;
+      n_skip++;
+      sin_comparar["AMB-11 caracter perdido"]++;
       return;
     end
 
