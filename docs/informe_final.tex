@@ -41,8 +41,6 @@ Wilbert Alonso Román Rodríguez \quad Gerald Blanco Sáenz \quad Leonardo Enriq
 \medskip
 \noindent\textbf{Resumen.} Construimos un ambiente UVM 1.2 para el UART 16550 de OpenCores con una sola prueba base, 27 plusargs y 20 casos de esquina. La regresión final corrió 620 simulaciones y pasaron 619. La cobertura funcional fusionada es 96.07\,\% y la de código es 98.63 de línea, 95.31 de condición, 97.22 de toggle, 87.18 de FSM y 95.47 de rama. Encontramos cinco diferencias del RTL contra la especificación, entre ellas una pérdida de caracteres en la FIFO RX (AMB-11).
 
-\tableofcontents
-
 %--------------------------------------------------------------
 \section{Introducción y alcance}
 
@@ -70,7 +68,7 @@ No modificamos el RTL. Si un comportamiento contradice la especificación lo doc
 %--------------------------------------------------------------
 \section{Estado actual del proyecto}
 
-Todos los componentes obligatorios del enunciado están en el repositorio. El código del ambiente suma unas 4\,900 líneas de SystemVerilog en \cod{tb/} y \cod{tests/}, sin contar las pruebas de humo. Los resultados de este informe salen de la regresión final del 28 de noviembre de 2026, corrida sobre el commit \cod{f1e81f4} de \cod{main}. Los resultados se subieron en el commit \cod{caf5bc0}.
+Todos los componentes obligatorios del enunciado están en el repositorio. Los resultados de este informe salen de la regresión final del 28 de noviembre de 2026 y todos los resultados se subieron al repositorio.
 
 \begin{table}[h]
 \centering\small
@@ -224,7 +222,7 @@ Cuando el modelo ya no puede saber qué carácter va a salir o a leerse (un rese
 La coherencia entre \cod{int_o} e IIR y el valor de MSR en loopback se revisan con aserciones (\cod{a_int01} y \cod{a_mdm02}), no en el scoreboard.
 
 \subsection{Aserciones SVA}
-Tenemos dos módulos enlazados con \cod{bind} al DUT y cada propiedad tiene su \cod{cover property}. En total hay 17 \cod{assert property} y 24 \cod{cover property}.
+Tenemos dos módulos enlazados con \cod{bind} al DUT y cada propiedad tiene su \cod{cover property}. En total hay 17 \cod{assert property} y 25 \cod{cover property}.
 
 \begin{table}[h]
 \centering\small
@@ -358,11 +356,11 @@ La regresión final corrió 620 simulaciones, las 300 semillas de la línea base
 Caso & Archivo o prueba & Corridas & Pasaron \\
 \midrule
 Base & \cod{uart_base_test} & 300 & 300 \\
-CE-01 a CE-12 & Sus archivos \cod{.args} y \cod{uart_frame_sweep_test} & 185 & 185 \\
+CE-01 a CE-12 y CE-20 & Sus archivos \cod{.args}, \cod{uart_frame_sweep_test} y \cod{uart_multi_ep_test} & 185 & 185 \\
 CE-13 & \cod{int_priority.args} & 30 & 30 \\
 CE-14 & \cod{reset_storm.args} con \cod{uart_multi_ep_test} & 40 & 40 \\
 CE-15 & \cod{reg_noise.args} & 30 & 29 \\
-CE-16 a CE-20 & Sus archivos \cod{.args} y \cod{uart_multi_ep_test} & 35 & 35 \\
+CE-16 a CE-19 & Sus archivos \cod{.args} & 35 & 35 \\
 \midrule
 Total & & 620 & 619 \\
 \bottomrule
@@ -370,7 +368,7 @@ Total & & 620 & 619 \\
 \end{table}
 
 \subsection{Cobertura funcional}
-La cobertura funcional fusionada es 96.07\,\%. La línea base sola llega a 93.33\,\%.
+La cobertura funcional fusionada es 96.07\,\%.
 
 \begin{table}[h]
 \centering\small
@@ -424,8 +422,6 @@ Hay 17 \cod{assert property} y 25 \cod{cover property}. El cover nuevo es \cod{c
 \paragraph{AMB-11, el carácter que se pierde en la FIFO RX.} Antes de la regresión final fallaban varias semillas con \cod{SCB_RX}, el error del scoreboard cuando lo que se lee de RBR no calza con el carácter que entró por \cod{srx}. Con el commit \cod{b9184b3} eran la base 224 y 287 y \cod{frame_sweep} 18. Después de agregar el bit bash, que cambia el escenario de cada semilla, eran la base 173 y 24, \cod{frame_sweep} 15 y \cod{rx_timeout} 18. Las repetimos con \cod{+UVM_VERBOSITY=UVM_HIGH} y en todas pasaba lo mismo. Llegaba un carácter limpio con la FIFO RX vacía mientras la secuencia de software leía RBR, y el carácter no aparecía nunca. RBR devolvía \cod{0x00} o un dato viejo de la RAM de la FIFO (por ejemplo \cod{0x1F} en vez de \cod{0x06}). No hubo escrituras de registros desde la configuración, así que el scoreboard tenía razón en comparar.
 
 La causa está en el RTL (sección~\ref{sec:dut}, AMB-11). Al leer RBR con la FIFO vacía la lectura devuelve el dato viejo de la RAM, pero \cod{rf_pop} llega un ciclo después. Si en el ciclo de la lectura o en el del pop entra un carácter, el pop se lo lleva. Pasa más seguido con DL chico porque los caracteres llegan más rápido mientras el software sondea RBR. \cod{uart_ser_sva} detecta la condición, la reporta como \cod{DUT_BUG} AMB-11 y avisa al scoreboard con un \cod{uvm_event}. El scoreboard saca ese carácter de su cola y lo cuenta como no comparado. Con eso las siete semillas pasan.
-
-En el commit \cod{b9184b3} la base 176 también fallaba, con A-INT-01. Era el segundo caso de AMB-09, y \cod{a_int01} ahora lo reporta como \cod{DUT_BUG}.
 
 \paragraph{\cod{reg_noise} semilla 13.} Falla A-SER-02 con una racha de \cod{stx} en 0 de 161 ciclos con DL = 10, cuando se esperaba un múltiplo de 160. Sobra un ciclo. La aserción descarta la racha si durante ella hubo escritura del divisor, break o loopback, pero CE-15 escribe registros al azar y no confirmamos qué escritura cae justo en el borde del bit de inicio. Queda como falla abierta de la aserción, no del DUT.
 
@@ -501,7 +497,7 @@ Cada uno se reproduce con la prueba base, la semilla y los plusargs indicados. E
 \item Escenario. Hay dos casos. En el primero la FIFO RX está en el nivel de disparo con IER[0] = 1 y se limpia con FCR[1] antes de leerla. En el segundo se lee RBR con la FIFO justo en el nivel en el mismo momento en que entra otro carácter.
 \item Reproducción. Primer caso, prueba base con semilla 176 en la regresión final, o CE-05 (\cod{uart_frame_sweep_test}) con semilla 8 u 11. Segundo caso, CE-05 con semilla 14 en la regresión final. También lo daba la prueba base con semilla 176 (DL = 1) en el commit \cod{b9184b3}, antes del bit bash.
 \item Esperado. La interrupción de dato disponible sigue a la FIFO. \cod{int_o} está en 1 mientras IIR indica dato disponible y baja cuando IIR deja de indicarlo.
-\item Observado. IIR usa \cod{rda_int}, que se recalcula en cada ciclo con \cod{rf_count >= nivel} (\cod{uart_regs.v}, línea 750), pero \cod{int_o} usa \cod{rda_int_pnd}, que se activa solo con el flanco de subida de \cod{rda_int} y se limpia si se lee la FIFO justo cuando \cod{rf_count} es igual al nivel (líneas 812 a 816). En el primer caso, después de la limpieza IIR ya no muestra la interrupción y \cod{int_o} sigue en 1. En el segundo, la lectura limpia \cod{rda_int_pnd} pero el carácter que entra en el mismo ciclo deja \cod{rf_count} en el nivel, así que \cod{rda_int} nunca baja y no hay flanco que vuelva a activar \cod{rda_int_pnd}. IIR queda en 0x04 (dato disponible) con \cod{int_o} en 0.
+\item Observado. IIR usa \cod{rda_int}, que se recalcula en cada ciclo con \cod{rf_count >= nivel} (\cod{uart_regs.v}, línea 750), pero \cod{int_o} usa \cod{rda_int_pnd}, que se activa solo con el flanco de subida de \cod{rda_int} y se limpia si se lee la FIFO justo cuando \cod{rf_count} es igual al nivel. En el primer caso, después de la limpieza IIR ya no muestra la interrupción y \cod{int_o} sigue en 1. En el segundo, la lectura limpia \cod{rda_int_pnd} pero el carácter que entra en el mismo ciclo deja \cod{rf_count} en el nivel, así que \cod{rda_int} nunca baja y no hay flanco que vuelva a activar \cod{rda_int_pnd}. IIR queda en 0x04 (dato disponible) con \cod{int_o} en 0.
 \item Recomendación. Que IIR e \cod{int_o} usen la misma condición, por ejemplo calculando \cod{int_o} de dato disponible directamente con \cod{rda_int}.
 \end{itemize}
 
@@ -519,13 +515,13 @@ Cada uno se reproduce con la prueba base, la semilla y los plusargs indicados. E
 \item Escenario. FIFO RX vacía y el software lee RBR justo cuando el receptor guarda un carácter. Pasa más con DL chico y software por sondeo.
 \item Reproducción. Prueba base con semilla 165, 173 o 194, CE-03 (\cod{rx_timeout.args}) con semilla 18, CE-05 (\cod{uart_frame_sweep_test}) con semilla 15 o CE-20 (\cod{uart_multi_ep_test}) con semilla 11.
 \item Esperado. Leer RBR con la FIFO vacía no cambia la FIFO, y el carácter que llega queda disponible para la siguiente lectura.
-\item Observado. RBR devuelve \cod{fifo[bottom]} en el ciclo de la lectura, pero \cod{rf_pop} se activa un ciclo después (\cod{uart_regs.v}, líneas 420 a 431). Si el carácter entra en el ciclo de la lectura, \cod{rf_count} ya vale 1 cuando llega el pop y el caso \cod{2'b01} de \cod{uart_rfifo.v} lo saca. Si entra en el ciclo del pop, el caso \cod{2'b11} (líneas 267 a 271) avanza \cod{bottom} y \cod{top} sin revisar que la FIFO esté vacía. En los dos casos la lectura devuelve un dato viejo y el carácter nuevo se pierde, con \cod{rf_count} en 0.
+\item Observado. RBR devuelve \cod{fifo[bottom]} en el ciclo de la lectura, pero \cod{rf_pop} se activa un ciclo después (\cod{uart_regs.v}, líneas 420 a 431). Si el carácter entra en el ciclo de la lectura, \cod{rf_count} ya vale 1 cuando llega el pop y el caso \cod{2'b01} de \cod{uart_rfifo.v} lo saca. Si entra en el ciclo del pop, el caso \cod{2'b11} avanza \cod{bottom} y \cod{top} sin revisar que la FIFO esté vacía. En los dos casos la lectura devuelve un dato viejo y el carácter nuevo se pierde, con \cod{rf_count} en 0.
 \item Recomendación. Decidir el pop con el conteo del ciclo de la lectura y no avanzar \cod{bottom} en el caso \cod{2'b11} cuando \cod{count} es 0.
 \end{itemize}
 
 \section{Cierre de cobertura}\label{sec:cierre}
 \subsection{Curva de saturación de la línea base}
-\cod{curva_base.csv} tiene una fila por semilla de la línea base con la cobertura funcional que alcanza esa semilla sola al terminar su episodio (mensaje \cod{[COV_CURVE]}). En las 300 semillas va de 26.01\,\% a 53.29\,\%, con promedio de 39.32\,\%. Una semilla sola cubre menos de la mitad de los bins porque cada una sortea una sola configuración de línea y de control. La cobertura sube al fusionar semillas con configuraciones distintas, y con las 300 llega a 93.33\,\%.
+\cod{curva_base.csv} tiene una fila por semilla de la línea base con la cobertura funcional que alcanza esa semilla sola al terminar su episodio (mensaje \cod{[COV_CURVE]}). En las 300 semillas va de 26.01\,\% a 53.29\,\%, con promedio de 39.32\,\%. Una semilla sola cubre menos de la mitad de los bins porque cada una sortea una sola configuración de línea y de control.
 
 Este archivo no da la curva acumulada, porque la fusión la hace URG al final y no por semilla. Para dibujarla habría que fusionar con URG las primeras $n$ semillas para varios valores de $n$, y eso lo dejamos como trabajo futuro.
 
@@ -542,7 +538,7 @@ Base y 20 casos de esquina & 98.63 & 95.31 & 97.22 & 87.18 & 95.47 & 88.00 & 96.
 \end{tabularx}
 \end{table}
 
-Los casos de esquina suben sobre todo FSM (10 puntos) y la cobertura funcional (casi 3 puntos). También ayudó el arreglo de \cod{cp_multi}. Ese coverpoint de \cod{cg_int} cuenta las fuentes de interrupción pendientes al leer IIR y no se alimentaba nunca, porque el scoreboard no modela las interrupciones. Ahora \cod{tb_top} toma el conteo del DUT en el ciclo de la lectura. Con eso \cod{cg_int} pasó de 81 a 98\,\%.
+Los casos de esquina suben sobre todo FSM y la cobertura funcional. También ayudó el arreglo de \cod{cp_multi}. Ese coverpoint de \cod{cg_int} cuenta las fuentes de interrupción pendientes al leer IIR y no se alimentaba nunca, porque el scoreboard no modela las interrupciones. Ahora \cod{tb_top} toma el conteo del DUT en el ciclo de la lectura. Con eso \cod{cg_int} pasó de 81 a 98\,\%.
 
 \subsection{Bins que solo se alcanzan con plusargs}
 \begin{itemize}
@@ -569,16 +565,10 @@ Los huecos que quedan y su clasificación están en la sección~\ref{sec:huecos}
 \item Saber cuándo dejar de comparar es tan importante como comparar. Varios falsos errores que corregimos vinieron de casos donde el modelo ya no podía saber qué carácter iba a salir (reset a mitad de carácter, reconfiguración, FIFO llena, DL en 0) y seguía comparando.
 \item Las aserciones con una rama para \cod{DUT_BUG} sirven también para clasificar. Si la condición del error del DUT es exacta, cualquier falla que no calce sigue saliendo como error del ambiente.
 \item Correr con \cod{UVM_HIGH} y filtrar los mensajes del modelo con \cod{grep} alrededor del primer error fue la forma más rápida de diagnosticar una semilla sin abrir formas de onda.
+\item En algunos casos especificos es mejor tener varios episodios, dino se producen regresiones de mas de 20 minutos.
 \end{itemize}
 
-\subsection{Trabajo futuro}
-\begin{itemize}
-\item Cerrar la falla de A-SER-02 en \cod{reg_noise} semilla 13 y revisar la inyección de \cod{wb_sel_i} inválido en CE-16.
-\item Dibujar la curva de cobertura acumulada de la línea base fusionando con URG subconjuntos de semillas.
-\item Hacer que el monitor RX publique los glitches para alcanzar \cod{glitch_desc}, y excluir con \cod{ignore_bins} el timeout con TL de 1 byte, que es inalcanzable.
-\item Medir la variante de bus de 8 bits y la salida \cod{baud_o}, que quedaron fuera de alcance.
-\item Incluir LCR en bit bash con una secuencia propia que deje el bit 6 en 0 y restaure DLAB.
-\end{itemize}
+
 
 %--------------------------------------------------------------
 \begin{thebibliography}{9}
